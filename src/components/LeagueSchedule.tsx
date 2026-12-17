@@ -17,40 +17,55 @@ export const LeagueSchedule: React.FC<LeagueScheduleProps> = ({
   isAdmin,
   onSelectMatchForScore,
 }) => {
-  // Extract all distinct stages / Journées
+  const getMatchStageInfo = (m: Match): { key: string; order: number; name: string; shortLabel: string } => {
+    const st = (m.stage || '').toLowerCase();
+    const sn = (m.stageName || '').toLowerCase();
+    const roundNum = m.round || 1;
+
+    if (st === 'playoffs' || sn.includes('playoff') || sn.includes('barrage')) {
+      return { key: 'playoffs', order: 100, name: 'Playoffs / Barrages', shortLabel: 'Playoffs' };
+    }
+    if (st === 'round_16' || sn.includes('huitième')) {
+      return { key: 'round_16', order: 101, name: 'Huitièmes de Finale', shortLabel: 'Huitièmes' };
+    }
+    if (st === 'quarter_final' || sn.includes('quart')) {
+      return { key: 'quarter_final', order: 102, name: 'Quarts de Finale', shortLabel: 'Quarts' };
+    }
+    if (st === 'semi_final' || sn.includes('demi')) {
+      return { key: 'semi_final', order: 103, name: 'Demi-Finales', shortLabel: 'Demis' };
+    }
+    if (st === 'final' || (sn.includes('finale') && !sn.includes('quart') && !sn.includes('demi') && !sn.includes('huitième'))) {
+      return { key: 'final', order: 104, name: 'Grande Finale', shortLabel: 'Finale' };
+    }
+
+    return {
+      key: `league_${roundNum}`,
+      order: roundNum,
+      name: m.stageName || `Journée ${roundNum}`,
+      shortLabel: `J${roundNum}`,
+    };
+  };
+
+  // Extract all distinct stages / Journées without numeric round collision
   const stages = useMemo(() => {
-    const stageMap = new Map<number, { round: number; name: string; shortLabel: string }>();
+    const stageMap = new Map<string, { key: string; order: number; name: string; shortLabel: string }>();
     matches.forEach((m) => {
-      const roundNum = m.round || 1;
-      if (!stageMap.has(roundNum)) {
-        let name = m.stageName || `Journée ${roundNum}`;
-        let shortLabel = `J${roundNum}`;
-
-        const lowerStage = `${m.stage || ''} ${m.stageName || ''}`.toLowerCase();
-        if (lowerStage.includes('quart')) {
-          name = 'Quarts de Finale';
-          shortLabel = 'Quarts';
-        } else if (lowerStage.includes('demi')) {
-          name = 'Demi-Finales';
-          shortLabel = 'Demis';
-        } else if (lowerStage.includes('finale') || lowerStage.includes('final')) {
-          name = 'Grande Finale';
-          shortLabel = 'Finale';
-        }
-
-        stageMap.set(roundNum, { round: roundNum, name, shortLabel });
+      const info = getMatchStageInfo(m);
+      if (!stageMap.has(info.key)) {
+        stageMap.set(info.key, info);
       }
     });
 
     const list = Array.from(stageMap.values());
-    list.sort((a, b) => a.round - b.round);
+    list.sort((a, b) => a.order - b.order);
     return list;
   }, [matches]);
 
-  const [activeRound, setActiveRound] = useState<number | 'all'>(() => {
-    // Default to the first round with pending matches, or round 1, or 'all'
+  const [activeStageKey, setActiveStageKey] = useState<string>(() => {
     const uncompleted = matches.find((m) => m.status !== 'completed');
-    return uncompleted?.round || (matches.length > 0 ? (matches[0].round || 1) : 'all');
+    if (uncompleted) return getMatchStageInfo(uncompleted).key;
+    if (matches.length > 0) return getMatchStageInfo(matches[0]).key;
+    return 'all';
   });
 
   const [playerFilter, setPlayerFilter] = useState('');
@@ -59,8 +74,8 @@ export const LeagueSchedule: React.FC<LeagueScheduleProps> = ({
   const filteredMatches = useMemo(() => {
     let list = [...matches];
 
-    if (activeRound !== 'all') {
-      list = list.filter((m) => (m.round || 1) === activeRound);
+    if (activeStageKey !== 'all') {
+      list = list.filter((m) => getMatchStageInfo(m).key === activeStageKey);
     }
 
     if (playerFilter.trim()) {
@@ -72,25 +87,29 @@ export const LeagueSchedule: React.FC<LeagueScheduleProps> = ({
       );
     }
 
-    // Sort by round, then matchNumber
+    // Sort by stage order, then matchNumber
     list.sort((a, b) => {
-      if ((a.round || 0) !== (b.round || 0)) return (a.round || 0) - (b.round || 0);
+      const orderDiff = getMatchStageInfo(a).order - getMatchStageInfo(b).order;
+      if (orderDiff !== 0) return orderDiff;
       return (a.matchNumber || 0) - (b.matchNumber || 0);
     });
 
     return list;
-  }, [matches, activeRound, playerFilter]);
+  }, [matches, activeStageKey, playerFilter]);
 
   // Stats for the active filter
   const currentStats = useMemo(() => {
-    const current = activeRound === 'all' ? matches : matches.filter((m) => (m.round || 1) === activeRound);
+    const current =
+      activeStageKey === 'all'
+        ? matches
+        : matches.filter((m) => getMatchStageInfo(m).key === activeStageKey);
     const total = current.length;
     const completed = current.filter((m) => m.status === 'completed').length;
     const scheduled = total - completed;
     return { total, completed, scheduled };
-  }, [matches, activeRound]);
+  }, [matches, activeStageKey]);
 
-  const activeStage = stages.find((s) => s.round === activeRound);
+  const activeStage = stages.find((s) => s.key === activeStageKey);
 
   return (
     <div className="space-y-6">
@@ -129,9 +148,9 @@ export const LeagueSchedule: React.FC<LeagueScheduleProps> = ({
         {/* Stage / Journée Selector Bar */}
         <div className="mt-6 pt-4 border-t border-[#182233] flex items-center gap-2 overflow-x-auto pb-2 scrollbar-thin">
           <button
-            onClick={() => setActiveRound('all')}
+            onClick={() => setActiveStageKey('all')}
             className={`px-3.5 py-2 rounded-xl text-xs font-mono font-bold whitespace-nowrap transition-all cursor-pointer ${
-              activeRound === 'all'
+              activeStageKey === 'all'
                 ? 'bg-[#00ff66] text-black shadow-[0_0_12px_rgba(0,255,102,0.3)]'
                 : 'bg-[#121824] text-slate-400 hover:text-white hover:bg-[#1a2333] border border-[#1f293b]'
             }`}
@@ -140,14 +159,14 @@ export const LeagueSchedule: React.FC<LeagueScheduleProps> = ({
           </button>
 
           {stages.map((st) => {
-            const stMatches = matches.filter((m) => (m.round || 1) === st.round);
+            const stMatches = matches.filter((m) => getMatchStageInfo(m).key === st.key);
             const isCompleted = stMatches.length > 0 && stMatches.every((m) => m.status === 'completed');
-            const isActive = activeRound === st.round;
+            const isActive = activeStageKey === st.key;
 
             return (
               <button
-                key={st.round}
-                onClick={() => setActiveRound(st.round)}
+                key={st.key}
+                onClick={() => setActiveStageKey(st.key)}
                 className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono font-bold whitespace-nowrap transition-all cursor-pointer ${
                   isActive
                     ? 'bg-[#00ff66] text-black shadow-[0_0_12px_rgba(0,255,102,0.3)]'
@@ -173,7 +192,7 @@ export const LeagueSchedule: React.FC<LeagueScheduleProps> = ({
         <div>
           Affichage :{' '}
           <strong className="text-white">
-            {activeRound === 'all' ? 'Toutes les rencontres' : activeStage?.name || `Étape ${activeRound}`}
+            {activeStageKey === 'all' ? 'Toutes les rencontres' : activeStage?.name || activeStageKey}
           </strong>{' '}
           ({filteredMatches.length} match{filteredMatches.length > 1 ? 's' : ''})
         </div>

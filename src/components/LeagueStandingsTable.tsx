@@ -106,9 +106,16 @@ export const LeagueStandingsTable: React.FC<LeagueStandingsTableProps> = ({
       });
     });
 
-    // Sort completed matches by date/round for accurate form guide
+    // Only count League Phase matches (exclude knockout rounds if league matches exist)
+    const hasLeagueStage = matches.some((m) => m.stage === 'league' || m.stage === 'group');
     const completedMatches = matches
-      .filter((m) => m.status === 'completed' && m.player1Score !== null && m.player2Score !== null)
+      .filter((m) => {
+        if (m.status !== 'completed' || m.player1Score === null || m.player2Score === null) return false;
+        if (hasLeagueStage) {
+          return m.stage === 'league' || m.stage === 'group';
+        }
+        return true;
+      })
       .sort((a, b) => {
         const roundDiff = (a.round || 0) - (b.round || 0);
         if (roundDiff !== 0) return roundDiff;
@@ -222,25 +229,81 @@ export const LeagueStandingsTable: React.FC<LeagueStandingsTableProps> = ({
     );
   }, [standings, searchTerm]);
 
+  const totalParticipants = standings.length;
+  const zoneConfig = useMemo(() => {
+    if (totalParticipants >= 24) {
+      return {
+        directMax: 8,
+        directLabel: '1er - 8e : Qualifiés directs Huitièmes',
+        playoffMax: 24,
+        playoffLabel: '9e - 24e : Barrages (Playoffs)',
+        elimLabel: '25e+ : Zone d’élimination',
+      };
+    }
+    if (totalParticipants >= 12) {
+      return {
+        directMax: 4,
+        directLabel: '1er - 4e : Qualifiés directs Quarts',
+        playoffMax: 12,
+        playoffLabel: '5e - 12e : Barrages (Playoffs)',
+        elimLabel: '13e+ : Zone d’élimination',
+      };
+    }
+    if (totalParticipants >= 6) {
+      return {
+        directMax: 2,
+        directLabel: '1er - 2e : Qualifiés directs Demis',
+        playoffMax: 6,
+        playoffLabel: '3e - 6e : Barrages (Playoffs)',
+        elimLabel: '7e+ : Zone d’élimination',
+      };
+    }
+    if (totalParticipants >= 4) {
+      return {
+        directMax: 4,
+        directLabel: '1er - 4e : Qualifiés Demi-finales',
+        playoffMax: 4,
+        playoffLabel: '',
+        elimLabel: '5e+ : Zone d’élimination',
+      };
+    }
+    if (totalParticipants === 3) {
+      return {
+        directMax: 1,
+        directLabel: '1er : Qualifié direct Finale',
+        playoffMax: 3,
+        playoffLabel: '2e - 3e : Barrage (Playoff)',
+        elimLabel: '',
+      };
+    }
+    return {
+      directMax: 2,
+      directLabel: '1er - 2e : Qualifiés Grande Finale',
+      playoffMax: 2,
+      playoffLabel: '',
+      elimLabel: '',
+    };
+  }, [totalParticipants]);
+
   return (
     <div className="space-y-6">
-      {/* Header Banner - FCT Official Standings */}
+      {/* Header Banner - UCL Official League Phase Standings */}
       <div className="p-6 rounded-3xl bg-gradient-to-r from-[#0d121c] via-[#101726] to-[#0d121c] border border-[#1e2738] shadow-2xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-[#00ff66]/5 rounded-full blur-3xl pointer-events-none" />
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
           <div>
             <div className="flex items-center gap-2 text-xs font-mono text-[#00ff66] uppercase tracking-wider mb-1">
               <Shield className="w-4 h-4 text-[#00ff66]" />
-              <span>CLASSEMENT OFFICIEL · FORMAT CHAMPIONNAT</span>
+              <span>CLASSEMENT OFFICIEL · FORMAT UEFA CHAMPIONS LEAGUE</span>
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-black text-white uppercase tracking-wide flex items-center gap-3">
-              <span>Classement</span>
+            <h2 className="font-display text-2xl sm:text-3xl font-black text-white uppercase tracking-wide flex items-center gap-3 flex-wrap">
+              <span>Phase de Championnat</span>
               <span className="text-xs font-mono font-normal px-2.5 py-1 rounded-full bg-[#172030] text-[#00ff66] border border-[#22314a]">
-                Saison 2026/2027
+                Classement Unique
               </span>
             </h2>
             <p className="text-xs text-slate-400 mt-1">
-              Victoire = 3 pts · Nul = 1 pt · Défaite = 0 pt. Départage par différence de buts et meilleure attaque.
+              Victoire = 3 pts · Nul = 1 pt · Défaite = 0 pt. Départage par différence de buts (DB) puis buts marqués (BM).
             </p>
           </div>
 
@@ -257,20 +320,24 @@ export const LeagueStandingsTable: React.FC<LeagueStandingsTableProps> = ({
           </div>
         </div>
 
-        {/* Qualification Zones Legend */}
+        {/* Dynamic UCL Qualification Zones Legend */}
         <div className="mt-5 pt-4 border-t border-[#182233] flex flex-wrap items-center gap-4 text-[11px] font-mono text-slate-300">
           <div className="flex items-center gap-2">
             <span className="w-3 h-3 rounded bg-[#00ff66] shadow-[0_0_8px_rgba(0,255,102,0.8)] inline-block" />
-            <span className="font-semibold text-white">1er : Champion FC TOURNAMENT</span>
+            <span className="font-semibold text-white">{zoneConfig.directLabel}</span>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded bg-cyan-400 inline-block" />
-            <span>2e - 3e : Podium d'Honneur</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded bg-amber-400 inline-block" />
-            <span>4e : Barrages Play-offs</span>
-          </div>
+          {zoneConfig.playoffLabel && (
+            <div className="flex items-center gap-2">
+              <span className="w-3 h-3 rounded bg-cyan-400 inline-block" />
+              <span>{zoneConfig.playoffLabel}</span>
+            </div>
+          )}
+          {zoneConfig.elimLabel && totalParticipants > zoneConfig.playoffMax && (
+            <div className="flex items-center gap-2">
+              <span className="w-3 h-3 rounded bg-rose-500/70 inline-block" />
+              <span className="text-slate-400">{zoneConfig.elimLabel}</span>
+            </div>
+          )}
           <div className="flex items-center gap-2 ml-auto text-slate-400">
             <span>{standings.length} Joueurs en lice</span>
           </div>
@@ -280,58 +347,56 @@ export const LeagueStandingsTable: React.FC<LeagueStandingsTableProps> = ({
       {/* Standings Table Card */}
       <div className="rounded-3xl bg-[#0c1017] border border-[#1b2538] overflow-hidden shadow-2xl">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full min-w-[740px] text-left border-collapse">
             <thead>
-              <tr className="bg-[#101622] border-b border-[#1b2538] text-[11px] font-mono uppercase tracking-wider text-slate-400">
-                <th className="py-3.5 pl-4 sm:pl-6 pr-2 text-center w-14">POS</th>
-                <th className="py-3.5 px-3">JOUEUR / CLUB</th>
-                <th className="py-3.5 px-3 text-center font-bold text-white bg-[#151c2b] w-16">PTS</th>
-                <th className="py-3.5 px-3 text-center w-12" title="Matchs Joués">MJ</th>
-                <th className="py-3.5 px-3 text-center w-12 text-[#00ff66]" title="Gagnés">G</th>
-                <th className="py-3.5 px-3 text-center w-12 text-slate-300" title="Nuls">N</th>
-                <th className="py-3.5 px-3 text-center w-12 text-rose-400" title="Perdus">P</th>
-                <th className="py-3.5 px-3 text-center w-12 hidden md:table-cell" title="Buts Pour">BP</th>
-                <th className="py-3.5 px-3 text-center w-12 hidden md:table-cell" title="Buts Contre">BC</th>
-                <th className="py-3.5 px-3 text-center w-14 font-semibold" title="Différence de buts">DIFF</th>
-                <th className="py-3.5 px-4 text-center w-36 hidden sm:table-cell">5 DERNIERS</th>
+              <tr className="bg-[#101622] border-b border-[#1b2538] text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                <th className="py-3.5 pl-4 sm:pl-5 pr-2 text-center w-12" title="Position">Pos</th>
+                <th className="py-3.5 px-3" title="Joueur">Joueur</th>
+                <th className="py-3.5 px-2.5 text-center w-12" title="Matchs joués">MJ</th>
+                <th className="py-3.5 px-2.5 text-center w-12 text-[#00ff66]" title="Victoires">V</th>
+                <th className="py-3.5 px-2.5 text-center w-12 text-slate-300" title="Nuls">N</th>
+                <th className="py-3.5 px-2.5 text-center w-12 text-rose-400" title="Défaites">D</th>
+                <th className="py-3.5 px-2.5 text-center w-12" title="Buts marqués">BM</th>
+                <th className="py-3.5 px-2.5 text-center w-12" title="Buts encaissés">BE</th>
+                <th className="py-3.5 px-2.5 text-center w-14 font-semibold" title="Différence de buts">DB</th>
+                <th className="py-3.5 px-3 text-center font-bold text-white bg-[#151c2b] w-16" title="Points">PTS</th>
+                <th className="py-3.5 px-4 text-center w-32 hidden lg:table-cell">5 Derniers</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#151d2c] text-xs">
               {filteredStandings.map((s) => {
-                const isChampion = s.rank === 1;
-                const isPodium = s.rank === 2 || s.rank === 3;
-                const isPlayoff = s.rank === 4;
+                const isDirect = s.rank <= zoneConfig.directMax;
+                const isPlayoff = !isDirect && s.rank <= zoneConfig.playoffMax;
+                const isEliminated = s.rank > zoneConfig.playoffMax;
 
                 return (
                   <tr
                     key={s.gamertag}
                     onClick={() => onSelectPlayer && onSelectPlayer(s.gamertag)}
                     className={`transition-colors hover:bg-[#121927] group ${
-                      isChampion ? 'bg-[#00ff66]/[0.03]' : ''
+                      isDirect ? 'bg-[#00ff66]/[0.025]' : isEliminated ? 'opacity-85' : ''
                     }`}
                   >
-                    {/* Rank with Zone Indicator */}
-                    <td className="py-3 pl-4 sm:pl-6 pr-2 text-center relative font-mono font-bold">
+                    {/* Position with UCL Zone Indicator */}
+                    <td className="py-3 pl-4 sm:pl-5 pr-2 text-center relative font-mono font-bold">
                       <div className="flex items-center justify-center gap-1.5">
                         <span
-                          className={`w-1.5 h-6 rounded-full absolute left-1 sm:left-2 top-1/2 -translate-y-1/2 ${
-                            isChampion
+                          className={`w-1.5 h-6 rounded-full absolute left-1 sm:left-1.5 top-1/2 -translate-y-1/2 ${
+                            isDirect
                               ? 'bg-[#00ff66] shadow-[0_0_8px_rgba(0,255,102,0.8)]'
-                              : isPodium
-                              ? 'bg-cyan-400'
                               : isPlayoff
-                              ? 'bg-amber-400'
-                              : 'bg-transparent'
+                              ? 'bg-cyan-400'
+                              : 'bg-rose-500/60'
                           }`}
                         />
                         <span
                           className={`w-7 h-7 rounded-xl flex items-center justify-center text-xs ${
-                            isChampion
+                            s.rank === 1
                               ? 'bg-[#00ff66] text-black font-black shadow-[0_0_12px_rgba(0,255,102,0.4)]'
-                              : isPodium
-                              ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
+                              : isDirect
+                              ? 'bg-[#00ff66]/15 text-[#00ff66] border border-[#00ff66]/30'
                               : isPlayoff
-                              ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                              ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
                               : 'text-slate-400 font-medium'
                           }`}
                         >
@@ -340,18 +405,18 @@ export const LeagueStandingsTable: React.FC<LeagueStandingsTableProps> = ({
                       </div>
                     </td>
 
-                    {/* Player Info */}
+                    {/* Joueur */}
                     <td className="py-3 px-3">
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-full bg-[#151d2b] border border-[#232f45] flex items-center justify-center text-xs font-bold text-[#00ff66] shrink-0">
                           {s.gamertag.substring(0, 2).toUpperCase()}
                         </div>
-                        <div className="truncate">
-                          <div className="flex items-center gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
                             <span className="font-bold text-white group-hover:text-[#00ff66] transition-colors truncate">
                               {s.gamertag}
                             </span>
-                            {isChampion && (
+                            {s.rank === 1 && (
                               <Trophy className="w-3.5 h-3.5 text-yellow-400 shrink-0 inline" />
                             )}
                           </div>
@@ -362,43 +427,38 @@ export const LeagueStandingsTable: React.FC<LeagueStandingsTableProps> = ({
                       </div>
                     </td>
 
-                    {/* Points (Highlighted column) */}
-                    <td className="py-3 px-3 text-center bg-[#151c2b]/70 font-mono font-black text-sm text-[#00ff66] tabular-nums">
-                      {s.points}
-                    </td>
-
-                    {/* Played */}
-                    <td className="py-3 px-3 text-center font-mono text-slate-300 tabular-nums">
+                    {/* Matchs joués */}
+                    <td className="py-3 px-2.5 text-center font-mono text-slate-300 tabular-nums">
                       {s.played}
                     </td>
 
-                    {/* Won */}
-                    <td className="py-3 px-3 text-center font-mono font-bold text-[#00ff66] tabular-nums">
+                    {/* Victoires */}
+                    <td className="py-3 px-2.5 text-center font-mono font-bold text-[#00ff66] tabular-nums">
                       {s.won}
                     </td>
 
-                    {/* Drawn */}
-                    <td className="py-3 px-3 text-center font-mono text-slate-400 tabular-nums">
+                    {/* Nuls */}
+                    <td className="py-3 px-2.5 text-center font-mono text-slate-400 tabular-nums">
                       {s.drawn}
                     </td>
 
-                    {/* Lost */}
-                    <td className="py-3 px-3 text-center font-mono text-rose-400 tabular-nums">
+                    {/* Défaites */}
+                    <td className="py-3 px-2.5 text-center font-mono text-rose-400 tabular-nums">
                       {s.lost}
                     </td>
 
-                    {/* Goals For */}
-                    <td className="py-3 px-3 text-center font-mono text-slate-300 tabular-nums hidden md:table-cell">
+                    {/* Buts marqués */}
+                    <td className="py-3 px-2.5 text-center font-mono text-slate-300 tabular-nums">
                       {s.goalsFor}
                     </td>
 
-                    {/* Goals Against */}
-                    <td className="py-3 px-3 text-center font-mono text-slate-400 tabular-nums hidden md:table-cell">
+                    {/* Buts encaissés */}
+                    <td className="py-3 px-2.5 text-center font-mono text-slate-400 tabular-nums">
                       {s.goalsAgainst}
                     </td>
 
-                    {/* Goal Difference */}
-                    <td className="py-3 px-3 text-center font-mono font-bold tabular-nums">
+                    {/* Différence de buts */}
+                    <td className="py-3 px-2.5 text-center font-mono font-bold tabular-nums">
                       <span
                         className={
                           s.goalDiff > 0
@@ -412,8 +472,13 @@ export const LeagueStandingsTable: React.FC<LeagueStandingsTableProps> = ({
                       </span>
                     </td>
 
-                    {/* Form Guide - Last 5 matches (FCT badge style) */}
-                    <td className="py-3 px-4 text-center hidden sm:table-cell">
+                    {/* Points */}
+                    <td className="py-3 px-3 text-center bg-[#151c2b]/70 font-mono font-black text-sm text-[#00ff66] tabular-nums">
+                      {s.points}
+                    </td>
+
+                    {/* Form Guide - Last 5 matches */}
+                    <td className="py-3 px-4 text-center hidden lg:table-cell">
                       {s.form.length === 0 ? (
                         <span className="text-[10px] text-slate-500 font-mono">En attente</span>
                       ) : (

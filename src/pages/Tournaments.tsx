@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import type { Tournament } from '../types/index.ts';
-import { formatDateFrench, formatMAD } from '../utils/format.ts';
+import { formatDateFrench } from '../utils/format.ts';
 import { Search, Calendar, Users, Trophy, ArrowRight, ShieldCheck, Gamepad2 } from 'lucide-react';
 
 import { apiClient } from '../services/apiClient.ts';
@@ -36,7 +36,11 @@ export const Tournaments: React.FC<TournamentsProps> = ({ onNavigate }) => {
       t.description.toLowerCase().includes(search.toLowerCase());
 
     const matchesStatus = statusFilter === 'all' || t.status === statusFilter;
-    const matchesFormat = formatFilter === 'all' || t.format === formatFilter;
+    const matchesFormat =
+      formatFilter === 'all' ||
+      (formatFilter === 'ucl'
+        ? t.format === 'ucl' || t.format === 'aller_retour' || t.format === 'championship'
+        : t.format === formatFilter);
 
     return matchesSearch && matchesStatus && matchesFormat;
   });
@@ -102,7 +106,7 @@ export const Tournaments: React.FC<TournamentsProps> = ({ onNavigate }) => {
             className="px-3 py-2 text-xs rounded-xl bg-[#111722] border border-[#202b3d] text-slate-300 focus:outline-none focus:border-[#00ff66] cursor-pointer"
           >
             <option value="all">Tous les formats</option>
-            <option value="aller_retour">Aller-Retour</option>
+            <option value="ucl">UEFA Champions League</option>
             <option value="single_elimination">Élimination directe</option>
             <option value="groups_playoffs">Poules puis Finales</option>
           </select>
@@ -180,14 +184,11 @@ export const Tournaments: React.FC<TournamentsProps> = ({ onNavigate }) => {
                       </div>
                     </div>
 
-                    {/* Bottom of poster overlay: Dotation & Frais */}
+                    {/* Bottom of poster overlay: Dotation */}
                     <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3">
                       <div className="bg-[#00ff66]/15 border border-[#00ff66]/40 backdrop-blur-md px-3.5 py-1.5 rounded-xl text-xs font-mono font-bold text-[#00ff66] flex items-center gap-1.5 shadow-lg">
                         <Trophy className="w-4 h-4 text-[#00ff66] shrink-0" />
                         <span className="truncate">{tournament.prizePool}</span>
-                      </div>
-                      <div className="bg-[#07090e]/90 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-[#222e44] text-xs font-mono font-bold text-white">
-                        Frais : <span className="text-[#00ff66]">{formatMAD(tournament.entryFeeMAD)}</span>
                       </div>
                     </div>
                   </div>
@@ -226,8 +227,8 @@ export const Tournaments: React.FC<TournamentsProps> = ({ onNavigate }) => {
                         <div className="truncate">
                           <span className="text-[10px] text-slate-400 block uppercase">Format</span>
                           <span className="font-semibold text-white truncate">
-                            {tournament.format === 'aller_retour'
-                              ? 'Aller-Retour'
+                            {tournament.format === 'ucl' || tournament.format === 'aller_retour' || tournament.format === 'championship'
+                              ? 'UEFA Champions League'
                               : tournament.format === 'groups_playoffs'
                               ? 'Poules + Finales'
                               : 'Élimination Directe'}

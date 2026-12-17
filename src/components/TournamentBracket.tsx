@@ -14,6 +14,17 @@ export const TournamentBracket: React.FC<TournamentBracketProps> = ({
   isAdmin,
 }) => {
   // Categorize matches by stage
+  const playoffsMatches = matches.filter(
+    (m) =>
+      m.stage === 'playoffs' ||
+      m.stageName.toLowerCase().includes('playoff') ||
+      m.stageName.toLowerCase().includes('barrage')
+  );
+  const r16Matches = matches.filter(
+    (m) =>
+      m.stage === 'round_16' ||
+      m.stageName.toLowerCase().includes('huitième')
+  );
   const qfMatches = matches.filter(
     (m) => m.stage === 'quarter_final' || m.stageName.toLowerCase().includes('quart')
   );
@@ -21,11 +32,16 @@ export const TournamentBracket: React.FC<TournamentBracketProps> = ({
     (m) => m.stage === 'semi_final' || m.stageName.toLowerCase().includes('demi')
   );
   const finalMatches = matches.filter(
-    (m) => m.stage === 'final' || m.stageName.toLowerCase().includes('finale')
+    (m) =>
+      m.stage === 'final' ||
+      (m.stageName.toLowerCase().includes('finale') &&
+        !m.stageName.toLowerCase().includes('quart') &&
+        !m.stageName.toLowerCase().includes('demi') &&
+        !m.stageName.toLowerCase().includes('huitième'))
   );
 
   // Active round tab for mobile & tablet
-  const [mobileRound, setMobileRound] = useState<'all' | 'qf' | 'sf' | 'final'>(
+  const [mobileRound, setMobileRound] = useState<'all' | 'playoffs' | 'r16' | 'qf' | 'sf' | 'final'>(
     finalMatches.length > 0 && finalMatches[0].status === 'completed' ? 'final' : 'all'
   );
 
@@ -161,13 +177,13 @@ export const TournamentBracket: React.FC<TournamentBracketProps> = ({
       <div className="flex items-center justify-between flex-wrap gap-3 pb-2 border-b border-[#182130]">
         <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
           <Trophy className="w-4 h-4 text-[#00ff66]" />
-          <span>TABLEAU OFFICIEL À ÉLIMINATION DIRECTE</span>
+          <span>PHASE FINALE · FORMAT UEFA CHAMPIONS LEAGUE</span>
         </div>
 
-        <div className="flex items-center gap-1 bg-[#0e131d] p-1 rounded-xl border border-[#1e273a] text-xs">
+        <div className="flex items-center gap-1 bg-[#0e131d] p-1 rounded-xl border border-[#1e273a] text-xs overflow-x-auto">
           <button
             onClick={() => setMobileRound('all')}
-            className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer whitespace-nowrap ${
               mobileRound === 'all'
                 ? 'bg-[#00ff66] text-black font-bold'
                 : 'text-slate-400 hover:text-white'
@@ -175,10 +191,34 @@ export const TournamentBracket: React.FC<TournamentBracketProps> = ({
           >
             Vue d'ensemble
           </button>
+          {playoffsMatches.length > 0 && (
+            <button
+              onClick={() => setMobileRound('playoffs')}
+              className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                mobileRound === 'playoffs'
+                  ? 'bg-cyan-400 text-black font-bold'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Playoffs ({playoffsMatches.length})
+            </button>
+          )}
+          {r16Matches.length > 0 && (
+            <button
+              onClick={() => setMobileRound('r16')}
+              className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                mobileRound === 'r16'
+                  ? 'bg-[#00ff66] text-black font-bold'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Huitièmes ({r16Matches.length})
+            </button>
+          )}
           {qfMatches.length > 0 && (
             <button
               onClick={() => setMobileRound('qf')}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 mobileRound === 'qf'
                   ? 'bg-[#00ff66] text-black font-bold'
                   : 'text-slate-400 hover:text-white'
@@ -190,7 +230,7 @@ export const TournamentBracket: React.FC<TournamentBracketProps> = ({
           {sfMatches.length > 0 && (
             <button
               onClick={() => setMobileRound('sf')}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 mobileRound === 'sf'
                   ? 'bg-[#00ff66] text-black font-bold'
                   : 'text-slate-400 hover:text-white'
@@ -202,7 +242,7 @@ export const TournamentBracket: React.FC<TournamentBracketProps> = ({
           {finalMatches.length > 0 && (
             <button
               onClick={() => setMobileRound('final')}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 mobileRound === 'final'
                   ? 'bg-yellow-400 text-black font-bold'
                   : 'text-slate-400 hover:text-white'
@@ -217,6 +257,8 @@ export const TournamentBracket: React.FC<TournamentBracketProps> = ({
       {/* When specific round is selected on mobile/desktop: Grid View */}
       {mobileRound !== 'all' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {mobileRound === 'playoffs' && playoffsMatches.map((m) => renderMatchCard(m))}
+          {mobileRound === 'r16' && r16Matches.map((m) => renderMatchCard(m))}
           {mobileRound === 'qf' && qfMatches.map((m) => renderMatchCard(m))}
           {mobileRound === 'sf' && sfMatches.map((m) => renderMatchCard(m))}
           {mobileRound === 'final' && finalMatches.map((m) => renderMatchCard(m, true))}
@@ -224,7 +266,35 @@ export const TournamentBracket: React.FC<TournamentBracketProps> = ({
       ) : (
         /* Full Tree View: Horizontal Bracket with smooth horizontal scrollbar */
         <div className="overflow-x-auto pb-6 pt-2">
-          <div className="min-w-[880px] flex items-stretch justify-between gap-8 py-2">
+          <div className="min-w-[880px] flex items-stretch justify-between gap-6 py-2">
+            {/* Stage 0: Playoffs / Barrages */}
+            {playoffsMatches.length > 0 && (
+              <div className="flex-1 flex flex-col space-y-6">
+                <div className="text-center pb-2 border-b border-cyan-500/30">
+                  <span className="text-xs font-bold uppercase tracking-wider text-cyan-400 font-mono">
+                    Playoffs / Barrages ({playoffsMatches.length})
+                  </span>
+                </div>
+                <div className="space-y-6 flex flex-col items-center justify-around flex-1">
+                  {playoffsMatches.map((m) => renderMatchCard(m))}
+                </div>
+              </div>
+            )}
+
+            {/* Stage 0b: Huitièmes de finale */}
+            {r16Matches.length > 0 && (
+              <div className="flex-1 flex flex-col space-y-6">
+                <div className="text-center pb-2 border-b border-[#1b2333]">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-300 font-mono">
+                    Huitièmes de finale ({r16Matches.length})
+                  </span>
+                </div>
+                <div className="space-y-6 flex flex-col items-center justify-around flex-1">
+                  {r16Matches.map((m) => renderMatchCard(m))}
+                </div>
+              </div>
+            )}
+
             {/* Stage 1: Quarts de finale */}
             {qfMatches.length > 0 && (
               <div className="flex-1 flex flex-col space-y-6">
@@ -233,7 +303,7 @@ export const TournamentBracket: React.FC<TournamentBracketProps> = ({
                     Quarts de finale ({qfMatches.length})
                   </span>
                 </div>
-                <div className="space-y-6 flex flex-col items-center">
+                <div className="space-y-6 flex flex-col items-center justify-around flex-1">
                   {qfMatches.map((m) => renderMatchCard(m))}
                 </div>
               </div>

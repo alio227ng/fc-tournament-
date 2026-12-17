@@ -40,11 +40,11 @@ export const OfficialRulesSection: React.FC<OfficialRulesSectionProps> = ({ comp
       icon: ArrowLeftRight,
       accent: 'emerald',
       content:
-        'Chaque compétiteur doit affronter son adversaire lors de deux rencontres : un match aller et un match retour.',
+        'La compétition adopte un format inspiré de l’UEFA Champions League : une Phase de Championnat à classement général unique où chaque participant dispute plusieurs matchs contre différents adversaires, suivie des Playoffs et de la Phase à élimination directe.',
       details: [
-        'Formule Aller-Retour systématique',
-        'Calcul du score cumulé sur les deux rencontres',
-        'Équité domicile et extérieur garantie',
+        'Phase de Championnat : classement général unique pour tous les joueurs',
+        'Rencontres multiples contre différents adversaires',
+        'Playoffs (Barrages) puis Phase Finale jusqu’à la Grande Finale',
       ],
       sanction: null,
     },
@@ -171,7 +171,7 @@ export const OfficialRulesSection: React.FC<OfficialRulesSectionProps> = ({ comp
             </div>
             <div className="p-3 rounded-xl bg-[#090d14] border border-[#1a2335]">
               <span className="text-[10px] text-slate-400 block uppercase">Confrontation</span>
-              <span className="font-bold text-[#00ff66] text-sm">Aller-Retour</span>
+              <span className="font-bold text-[#00ff66] text-sm">UEFA Champions League</span>
             </div>
             <div className="p-3 rounded-xl bg-[#090d14] border border-[#1a2335]">
               <span className="text-[10px] text-slate-400 block uppercase">Tolérance retard</span>

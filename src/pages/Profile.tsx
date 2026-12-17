@@ -12,6 +12,7 @@ export const Profile: React.FC<ProfileProps> = ({ onNavigate }) => {
   const [gamertag, setGamertag] = useState(user?.gamertag || '');
   const [firstName, setFirstName] = useState(user?.firstName || '');
   const [lastName, setLastName] = useState(user?.lastName || '');
+  const [city, setCity] = useState(user?.city || '');
   const [favoriteTeam, setFavoriteTeam] = useState(user?.favoriteTeam || '');
   const [bio, setBio] = useState(user?.bio || '');
   const [loading, setLoading] = useState(false);
@@ -40,6 +41,7 @@ export const Profile: React.FC<ProfileProps> = ({ onNavigate }) => {
       gamertag,
       firstName,
       lastName,
+      city: city.trim(),
       favoriteTeam,
       bio,
     });
@@ -133,6 +135,19 @@ export const Profile: React.FC<ProfileProps> = ({ onNavigate }) => {
                   className="w-full px-4 py-2.5 text-xs rounded-xl bg-[#101520] border border-[#1e2738] text-white focus:outline-none focus:border-[#00ff66]"
                 />
               </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                Ville
+              </label>
+              <input
+                type="text"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                placeholder="Ex : Casablanca, Rabat, Tanger..."
+                className="w-full px-4 py-2.5 text-xs rounded-xl bg-[#101520] border border-[#1e2738] text-white focus:outline-none focus:border-[#00ff66]"
+              />
             </div>
 
             <div>

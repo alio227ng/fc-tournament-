@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext.tsx';
 import type { Tournament, Registration, Match, PlayerLeaderboard } from '../types/index.ts';
-import { formatDateFrench, formatMAD } from '../utils/format.ts';
+import { formatDateFrench } from '../utils/format.ts';
 import {
   Trophy,
   Calendar,
@@ -89,7 +89,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                {user.firstName} {user.lastName} · Équipe de prédilection : <strong className="text-white">{user.favoriteTeam || 'EA FC'}</strong>
+                {user.firstName} {user.lastName}
+                {user.city ? <> · Ville : <strong className="text-white">{user.city}</strong></> : null}
+                {' '}· Équipe de prédilection : <strong className="text-white">{user.favoriteTeam || 'EA FC'}</strong>
               </p>
             </div>
           </div>

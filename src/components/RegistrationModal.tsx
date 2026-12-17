@@ -1,10 +1,8 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import type { Tournament, Registration, User } from '../types/index.ts';
-import { formatMAD } from '../utils/format.ts';
 import { apiClient } from '../services/apiClient.ts';
 import {
   X,
-  CheckCircle2,
   Trophy,
   Calendar,
   Gamepad2,
@@ -12,12 +10,8 @@ import {
   Phone,
   User as UserIcon,
   Mail,
+  MapPin,
   ArrowRight,
-  UploadCloud,
-  Image as ImageIcon,
-  Trash2,
-  RotateCcw,
-  FileCheck2,
   Clock,
   Layers,
 } from 'lucide-react';
@@ -45,95 +39,28 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   const [playerName, setPlayerName] = useState(
     user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.gamertag : ''
   );
+  const [city, setCity] = useState(user?.city || '');
   const [gamertag, setGamertag] = useState(user ? user.gamertag : '');
   const [userEmail, setUserEmail] = useState(user ? user.email : '');
   const [phone, setPhone] = useState('');
   const [notes, setNotes] = useState('');
   const [rulesAccepted, setRulesAccepted] = useState(false);
 
-  // Mandatory Payment Screenshot state
-  const [paymentProof, setPaymentProof] = useState<string | null>(null);
-  const [paymentProofName, setPaymentProofName] = useState<string>('');
-  const [paymentProofSize, setPaymentProofSize] = useState<string>('');
-  const [fileError, setFileError] = useState<string | null>(null);
-  const [isDragging, setIsDragging] = useState<boolean>(false);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdRegistration, setCreatedRegistration] = useState<Registration | null>(null);
 
-  const handleFileProcess = (file: File) => {
-    setFileError(null);
-    const validTypes = ['image/jpeg', 'image/jpg', 'image/png'];
-    const lowerName = file.name.toLowerCase();
-    const hasValidExt = lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg') || lowerName.endsWith('.png');
-
-    if (!validTypes.includes(file.type) && !hasValidExt) {
-      setFileError('Format non supporté. Veuillez sélectionner une image au format JPG, JPEG ou PNG.');
-      return;
-    }
-
-    // Limit to 8MB
-    if (file.size > 8 * 1024 * 1024) {
-      setFileError("L'image est trop volumineuse (maximum 8 Mo).");
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setPaymentProof(reader.result);
-        setPaymentProofName(file.name);
-        const formattedSize =
-          file.size > 1024 * 1024
-            ? `${(file.size / (1024 * 1024)).toFixed(1)} Mo`
-            : `${Math.round(file.size / 1024)} Ko`;
-        setPaymentProofSize(formattedSize);
-      }
-    };
-    reader.onerror = () => {
-      setFileError('Erreur lors de la lecture du fichier image.');
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      handleFileProcess(e.target.files[0]);
-    }
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFileProcess(e.dataTransfer.files[0]);
-    }
-  };
-
-  const handleRemoveFile = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setPaymentProof(null);
-    setPaymentProofName('');
-    setPaymentProofSize('');
-    setFileError(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
-  };
-
-  const handleTriggerFileInput = () => {
-    fileInputRef.current?.click();
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    setFileError(null);
 
     if (!playerName || playerName.trim().length < 2) {
       setError('Veuillez renseigner votre nom et prénom complets.');
+      return;
+    }
+
+    if (!city || city.trim().length < 2) {
+      setError('Veuillez renseigner votre ville de résidence.');
       return;
     }
 
@@ -152,12 +79,6 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
       return;
     }
 
-    if (!paymentProof) {
-      setError("La capture d'écran du paiement est obligatoire pour finaliser l'inscription.");
-      setFileError("Veuillez importer la capture d'écran de votre preuve de paiement.");
-      return;
-    }
-
     if (!rulesAccepted) {
       setError('Veuillez accepter le règlement officiel de la compétition pour finaliser l’inscription.');
       return;
@@ -169,12 +90,11 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
       const payload = {
         tournamentName: tournament.name,
         playerName: playerName.trim(),
+        city: city.trim(),
         gamertag: gamertag.trim(),
         userEmail: userEmail.trim().toLowerCase(),
         phone: phone.trim(),
         notes: notes.trim() || undefined,
-        paymentProof,
-        paymentProofName,
       };
 
       const result = await apiClient.registerForTournament(tournament.id, payload, token);
@@ -226,14 +146,14 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
 
         {step === 'form' ? (
           <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs text-slate-300">
-            {/* Tournament Quick Summary Card (No Location) */}
+            {/* Tournament Quick Summary Card */}
             <div className="p-4 rounded-2xl bg-gradient-to-r from-[#111724] to-[#0c1017] border border-[#1d273a] space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-mono text-[#00ff66] uppercase font-bold tracking-wider">
                   Tournoi sélectionné
                 </span>
-                <span className="text-white font-mono font-bold text-xs">
-                  Frais : <span className="text-[#00ff66]">{formatMAD(tournament.entryFeeMAD)}</span>
+                <span className="text-[#00ff66] font-mono font-bold text-[11px] uppercase">
+                  Format UEFA Champions League
                 </span>
               </div>
               <h3 className="font-display text-base font-bold text-white uppercase">{tournament.name}</h3>
@@ -272,63 +192,83 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
               </div>
             )}
 
-            {/* Form Fields: Two Columns (Mandatory player info only) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {/* 1. Nom et prénom */}
-              <div className="space-y-1">
-                <label className="block text-slate-300 font-medium text-[11px]">
-                  Nom et Prénom complets <span className="text-[#00ff66]">*</span>
-                </label>
-                <div className="relative">
-                  <UserIcon className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    required
-                    placeholder="Ex: Yassine Bennani"
-                    value={playerName}
-                    onChange={(e) => setPlayerName(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#111722] border border-[#202b3d] text-white placeholder-slate-500 focus:outline-none focus:border-[#00ff66]"
-                  />
+            {/* Informations personnelles : Nom complet puis Ville */}
+            <div className="space-y-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {/* 1. Nom et prénom */}
+                <div className="space-y-1">
+                  <label className="block text-slate-300 font-medium text-[11px]">
+                    Nom et Prénom complets <span className="text-[#00ff66]">*</span>
+                  </label>
+                  <div className="relative">
+                    <UserIcon className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      required
+                      placeholder="Ex: Yassine Bennani"
+                      value={playerName}
+                      onChange={(e) => setPlayerName(e.target.value)}
+                      className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#111722] border border-[#202b3d] text-white placeholder-slate-500 focus:outline-none focus:border-[#00ff66]"
+                    />
+                  </div>
+                </div>
+
+                {/* 2. Ville */}
+                <div className="space-y-1">
+                  <label className="block text-slate-300 font-medium text-[11px]">
+                    Ville <span className="text-[#00ff66]">*</span>
+                  </label>
+                  <div className="relative">
+                    <MapPin className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      required
+                      placeholder="Ex: Casablanca, Rabat, Oujda..."
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#111722] border border-[#202b3d] text-white placeholder-slate-500 focus:outline-none focus:border-[#00ff66]"
+                    />
+                  </div>
+                </div>
+
+                {/* 3. Pseudo EA SPORTS FC */}
+                <div className="space-y-1">
+                  <label className="block text-slate-300 font-medium text-[11px]">
+                    Pseudo EA SPORTS FC <span className="text-[#00ff66]">*</span>
+                  </label>
+                  <div className="relative">
+                    <Gamepad2 className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      required
+                      placeholder="Ex: Amine_FC ou Gamer99"
+                      value={gamertag}
+                      onChange={(e) => setGamertag(e.target.value)}
+                      className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#111722] border border-[#202b3d] text-white placeholder-slate-500 focus:outline-none focus:border-[#00ff66]"
+                    />
+                  </div>
+                </div>
+
+                {/* 4. Numéro de téléphone */}
+                <div className="space-y-1">
+                  <label className="block text-slate-300 font-medium text-[11px]">
+                    Numéro de téléphone / WhatsApp <span className="text-[#00ff66]">*</span>
+                  </label>
+                  <div className="relative">
+                    <Phone className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="tel"
+                      required
+                      placeholder="Ex: 06 12 34 56 78"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#111722] border border-[#202b3d] text-white placeholder-slate-500 focus:outline-none focus:border-[#00ff66]"
+                    />
+                  </div>
                 </div>
               </div>
 
-              {/* 2. Pseudo EA SPORTS FC */}
-              <div className="space-y-1">
-                <label className="block text-slate-300 font-medium text-[11px]">
-                  Pseudo EA SPORTS FC <span className="text-[#00ff66]">*</span>
-                </label>
-                <div className="relative">
-                  <Gamepad2 className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    required
-                    placeholder="Ex: Amine_FC ou Gamer99"
-                    value={gamertag}
-                    onChange={(e) => setGamertag(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#111722] border border-[#202b3d] text-white placeholder-slate-500 focus:outline-none focus:border-[#00ff66]"
-                  />
-                </div>
-              </div>
-
-              {/* 3. Numéro de téléphone */}
-              <div className="space-y-1">
-                <label className="block text-slate-300 font-medium text-[11px]">
-                  Numéro de téléphone / WhatsApp <span className="text-[#00ff66]">*</span>
-                </label>
-                <div className="relative">
-                  <Phone className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="tel"
-                    required
-                    placeholder="Ex: 06 12 34 56 78"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#111722] border border-[#202b3d] text-white placeholder-slate-500 focus:outline-none focus:border-[#00ff66]"
-                  />
-                </div>
-              </div>
-
-              {/* 4. Adresse e-mail */}
+              {/* 5. Adresse e-mail */}
               <div className="space-y-1">
                 <label className="block text-slate-300 font-medium text-[11px]">
                   Adresse e-mail de contact <span className="text-[#00ff66]">*</span>
@@ -345,112 +285,6 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                   />
                 </div>
               </div>
-            </div>
-
-            {/* SECTION OBLIGATOIRE : Capture d'écran du paiement */}
-            <div className="space-y-2 pt-1">
-              <div className="flex items-center justify-between">
-                <label className="block text-slate-200 font-semibold text-xs flex items-center gap-1.5">
-                  <FileCheck2 className="w-3.5 h-3.5 text-[#00ff66]" />
-                  <span>Capture d'écran du paiement</span>
-                  <span className="text-[#00ff66]">*</span>
-                </label>
-                <span className="text-[10px] text-slate-400 font-mono">
-                  Obligatoire (JPG, JPEG, PNG · max 8 Mo)
-                </span>
-              </div>
-
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/jpeg,image/jpg,image/png,.jpg,.jpeg,.png"
-                onChange={handleFileInputChange}
-                className="hidden"
-                id="paymentProofInput"
-              />
-
-              {!paymentProof ? (
-                <div
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setIsDragging(true);
-                  }}
-                  onDragLeave={() => setIsDragging(false)}
-                  onDrop={handleDrop}
-                  onClick={handleTriggerFileInput}
-                  className={`border-2 border-dashed rounded-2xl p-5 text-center cursor-pointer transition-all ${
-                    isDragging
-                      ? 'border-[#00ff66] bg-[#00ff66]/10 scale-[1.01]'
-                      : fileError
-                      ? 'border-rose-500/50 bg-rose-500/5 hover:border-rose-400'
-                      : 'border-[#222f44] bg-[#0d121c] hover:border-[#00ff66]/60 hover:bg-[#101724]'
-                  }`}
-                >
-                  <div className="w-12 h-12 rounded-2xl bg-[#141b27] border border-[#243147] mx-auto flex items-center justify-center text-[#00ff66] mb-2.5 shadow-inner">
-                    <UploadCloud className="w-6 h-6" />
-                  </div>
-                  <p className="text-xs font-semibold text-white">
-                    Cliquez pour choisir une capture d'écran ou glissez-la ici
-                  </p>
-                  <p className="text-[11px] text-slate-400 mt-1">
-                    Reçu bancaire, virement, versement ou ticket de paiement (JPG, PNG)
-                  </p>
-                  <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141d2c] border border-[#25334a] text-[11px] font-mono text-[#00ff66]">
-                    <ImageIcon className="w-3 h-3" />
-                    <span>Parcourir les fichiers</span>
-                  </div>
-                </div>
-              ) : (
-                <div className="p-3.5 rounded-2xl bg-[#0f1522] border border-[#00ff66]/40 shadow-lg space-y-3">
-                  <div className="flex items-center gap-3">
-                    <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-black border border-[#25344d] shrink-0">
-                      <img
-                        src={paymentProof}
-                        alt="Aperçu de la capture"
-                        className="w-full h-full object-cover object-center"
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5 text-[#00ff66] font-mono text-[11px] font-bold">
-                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                        <span>Capture chargée avec succès</span>
-                      </div>
-                      <p className="text-xs font-semibold text-white truncate mt-0.5">
-                        {paymentProofName || 'capture_paiement.png'}
-                      </p>
-                      <p className="text-[10px] text-slate-400 font-mono mt-0.5">
-                        Taille : {paymentProofSize}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-end gap-2 pt-1 border-t border-[#1b2638]">
-                    <button
-                      type="button"
-                      onClick={handleTriggerFileInput}
-                      className="px-3 py-1.5 rounded-lg bg-[#151f2e] hover:bg-[#1d2b3f] text-slate-200 text-[11px] font-medium flex items-center gap-1.5 cursor-pointer transition-colors"
-                    >
-                      <RotateCcw className="w-3 h-3 text-[#00ff66]" />
-                      <span>Remplacer l'image</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleRemoveFile}
-                      className="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-[11px] font-medium flex items-center gap-1.5 cursor-pointer transition-colors"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                      <span>Supprimer</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {fileError && (
-                <p className="text-rose-400 text-[11px] flex items-center gap-1 mt-1">
-                  <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
-                  <span>{fileError}</span>
-                </p>
-              )}
             </div>
 
             {/* Remarques optionnelles */}
@@ -476,7 +310,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 className="mt-0.5 w-4 h-4 accent-[#00ff66] rounded cursor-pointer shrink-0"
               />
               <span className="text-[11px] text-slate-300 leading-relaxed">
-                J’atteste avoir pris connaissance du <strong>règlement officiel</strong> du tournoi (matchs compétitifs, élimination directe) et confirme l'exactitude de la preuve de paiement fournie.
+                J’atteste avoir pris connaissance du <strong>règlement officiel</strong> du tournoi (Phase de Championnat, Playoffs et Phase Finale UEFA Champions League) et m’engage à le respecter.
               </span>
             </label>
 
@@ -491,10 +325,10 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
               </button>
               <button
                 type="submit"
-                disabled={loading || !rulesAccepted || !paymentProof}
+                disabled={loading || !rulesAccepted}
                 className="px-6 py-2.5 rounded-xl bg-[#00ff66] text-black font-display text-sm font-bold uppercase tracking-wider hover:bg-[#00e65c] transition-all shadow-[0_0_20px_rgba(0,255,102,0.4)] disabled:opacity-50 cursor-pointer flex items-center gap-2"
               >
-                {loading ? 'Enregistrement en cours...' : 'Envoyer mon inscription'}
+                {loading ? 'Enregistrement en cours...' : 'Valider mon inscription'}
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -511,10 +345,10 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 Inscription Enregistrée !
               </h3>
               <p className="text-xs text-amber-300 font-semibold">
-                En attente de validation du paiement par l'administrateur
+                En attente de validation par l'administrateur
               </p>
               <p className="text-[11px] text-slate-400 max-w-md mx-auto pt-1 leading-relaxed">
-                Vos informations et votre capture de paiement ont été transmises avec succès. Dès validation par l'organisation, vous apparaîtrez officiellement dans la liste publique des participants.
+                Vos informations ont été transmises avec succès. Dès validation par l'organisation, vous recevrez l'invitation officielle et apparaîtrez dans le tableau de la compétition.
               </p>
             </div>
 
@@ -527,7 +361,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
               <div className="flex items-center justify-between border-b border-[#1b2538] pb-3">
                 <div>
                   <span className="text-[10px] text-slate-400 uppercase font-mono block">Joueur</span>
-                  <span className="font-display text-lg font-black text-white">{createdRegistration?.gamertag || gamertag}</span>
+                  <span className="font-display text-lg font-black text-white block">{createdRegistration?.gamertag || gamertag}</span>
                   <span className="text-xs text-slate-400">{createdRegistration?.playerName || playerName}</span>
                 </div>
                 <div className="text-right">
@@ -544,10 +378,8 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                   <span className="font-semibold text-slate-200 truncate block">{tournament.name}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-mono block">Date & Heure</span>
-                  <span className="font-semibold text-white block">
-                    {tournament.startDate} à {tournament.time}
-                  </span>
+                  <span className="text-[10px] text-slate-400 uppercase font-mono block">Ville</span>
+                  <span className="font-semibold text-[#00ff66] block">{createdRegistration?.city || city}</span>
                 </div>
                 <div>
                   <span className="text-[10px] text-slate-400 uppercase font-mono block">Téléphone</span>
@@ -557,23 +389,16 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                   <span className="text-[10px] text-slate-400 uppercase font-mono block">E-mail</span>
                   <span className="font-mono text-slate-300 truncate block">{createdRegistration?.userEmail || userEmail}</span>
                 </div>
-                <div className="col-span-2">
-                  <span className="text-[10px] text-slate-400 uppercase font-mono block">Preuve de paiement</span>
-                  <span className="font-mono text-[#00ff66] text-[11px] flex items-center gap-1.5 mt-0.5">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Reçu transmis ({paymentProofName || 'capture_paiement.png'})</span>
-                  </span>
-                </div>
               </div>
 
               <div className="pt-2 border-t border-[#1b2538] flex items-center justify-between text-[11px] text-slate-400 font-mono">
                 <span>Statut : <strong className="text-amber-400 uppercase">EN ATTENTE DE VALIDATION</strong></span>
-                <span>Frais : {formatMAD(tournament.entryFeeMAD)}</span>
+                <span>{tournament.startDate} à {tournament.time}</span>
               </div>
             </div>
 
             <div className="text-[11px] text-slate-400 bg-[#101520] p-3 rounded-xl border border-[#1b2333]">
-              L'administrateur va vérifier votre capture de paiement sous peu. Vous recevrez une confirmation et votre nom sera affiché dans le tableau officiel.
+              L'administrateur va vérifier votre dossier sous peu. Vous recevrez une confirmation par e-mail dès validation de votre place.
             </div>
 
             <div className="flex items-center justify-center gap-3 pt-2">

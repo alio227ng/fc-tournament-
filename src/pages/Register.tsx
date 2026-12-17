@@ -11,6 +11,7 @@ export const Register: React.FC<RegisterProps> = ({ onNavigate }) => {
   const [gamertag, setGamertag] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
+  const [city, setCity] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -24,10 +25,16 @@ export const Register: React.FC<RegisterProps> = ({ onNavigate }) => {
     setError(null);
 
     const trimmedGamertag = gamertag.trim();
+    const trimmedCity = city.trim();
     const trimmedEmail = email.trim();
 
     if (!trimmedGamertag || trimmedGamertag.length < 2) {
       setError('Veuillez renseigner un pseudonyme de joueur (Gamertag) valide (au moins 2 caractères).');
+      return;
+    }
+
+    if (!trimmedCity || trimmedCity.length < 2) {
+      setError('Veuillez renseigner votre ville de résidence (au moins 2 caractères).');
       return;
     }
 
@@ -58,6 +65,7 @@ export const Register: React.FC<RegisterProps> = ({ onNavigate }) => {
       gamertag: trimmedGamertag,
       firstName: firstName.trim(),
       lastName: lastName.trim(),
+      city: trimmedCity,
       favoriteTeam: favoriteTeam.trim(),
     });
     setLoading(false);
@@ -70,12 +78,14 @@ export const Register: React.FC<RegisterProps> = ({ onNavigate }) => {
         formParams.append('email', trimmedEmail);
         formParams.append('name', `${firstName.trim()} ${lastName.trim()}`.trim() || trimmedGamertag);
         formParams.append('gamertag', trimmedGamertag);
+        formParams.append('city', trimmedCity);
         formParams.append('subject', `[FC TOURNAMENT] Nouveau compte joueur : ${trimmedGamertag}`);
         formParams.append(
           'message',
           `NOUVEAU COMPTE JOUEUR CRÉÉ SUR FC TOURNAMENT :\n\n` +
           `Pseudo : ${trimmedGamertag}\n` +
           `Nom complet : ${firstName.trim()} ${lastName.trim()}\n` +
+          `Ville : ${trimmedCity}\n` +
           `Email : ${trimmedEmail}\n` +
           `Équipe favorite : ${favoriteTeam.trim()}\n` +
           `Date : ${new Date().toLocaleString('fr-FR', { timeZone: 'Africa/Casablanca' })}\n\n` +
@@ -165,6 +175,20 @@ export const Register: React.FC<RegisterProps> = ({ onNavigate }) => {
                   className="w-full px-4 py-2.5 text-xs rounded-xl bg-[#101520] border border-[#1e2738] text-white placeholder-slate-500 focus:outline-none focus:border-[#00ff66]"
                 />
               </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                Ville *
+              </label>
+              <input
+                type="text"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                placeholder="Ex : Casablanca, Rabat, Oujda, Marrakech..."
+                required
+                className="w-full px-4 py-2.5 text-xs rounded-xl bg-[#101520] border border-[#1e2738] text-white placeholder-slate-500 focus:outline-none focus:border-[#00ff66]"
+              />
             </div>
 
             <div>

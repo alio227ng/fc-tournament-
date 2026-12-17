@@ -132,6 +132,7 @@ export interface RegisterPayload {
   gamertag: string;
   firstName?: string;
   lastName?: string;
+  city?: string;
   favoriteTeam?: string;
   bio?: string;
 }
@@ -265,6 +266,7 @@ export const authClient = {
       gamertag,
       firstName: (formData.firstName || '').trim(),
       lastName: (formData.lastName || '').trim(),
+      city: (formData.city || '').trim(),
       role: email === 'alio227ng@gmail.com' || email.startsWith('admin@') ? 'admin' : 'player',
       favoriteTeam: (formData.favoriteTeam || 'EA FC Club').trim(),
       bio: (formData.bio || '').trim(),
@@ -289,10 +291,11 @@ export const authClient = {
       fbData.append('email', email);
       fbData.append('gamertag', gamertag);
       fbData.append('name', `${formData.firstName || ''} ${formData.lastName || ''}`.trim() || gamertag);
+      fbData.append('city', formData.city || '');
       fbData.append('favoriteTeam', formData.favoriteTeam || '');
       fbData.append(
         'message',
-        `Nouveau compte joueur créé : ${gamertag} (${email}). Nom : ${formData.firstName || ''} ${formData.lastName || ''}`
+        `Nouveau compte joueur créé : ${gamertag} (${email}). Nom : ${formData.firstName || ''} ${formData.lastName || ''}. Ville : ${formData.city || 'Non renseignée'}`
       );
       fetch('https://formbold.com/s/oWp4p', {
         method: 'POST',

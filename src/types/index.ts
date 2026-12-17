@@ -6,6 +6,7 @@ export interface User {
   gamertag: string;
   firstName: string;
   lastName: string;
+  city?: string;
   role: UserRole;
   favoriteTeam?: string;
   bio?: string;
@@ -19,7 +20,7 @@ export interface UserWithCredentials extends User {
 }
 
 export type TournamentStatus = 'open' | 'ongoing' | 'completed' | 'cancelled';
-export type TournamentFormat = 'single_elimination' | 'groups_playoffs' | 'championship' | 'aller_retour';
+export type TournamentFormat = 'ucl' | 'single_elimination' | 'groups_playoffs' | 'championship' | 'aller_retour';
 
 export interface Tournament {
   id: string;
@@ -55,13 +56,12 @@ export interface Registration {
   userId: string;
   gamertag: string;
   playerName: string;
+  city?: string;
   userEmail?: string;
   phone?: string;
   teamSelected?: string;
   controllerPreference?: string;
   notes?: string;
-  paymentProof?: string;
-  paymentProofName?: string;
   status: RegistrationStatus;
   registeredAt: string;
   registrationNumber?: string;
@@ -76,7 +76,7 @@ export interface Registration {
   whatsappInviteAttempts?: number;
 }
 
-export type MatchStage = 'group' | 'league' | 'round_16' | 'quarter_final' | 'semi_final' | 'final' | 'third_place';
+export type MatchStage = 'group' | 'league' | 'playoffs' | 'round_16' | 'quarter_final' | 'semi_final' | 'final' | 'third_place';
 export type MatchStatus = 'scheduled' | 'live' | 'completed';
 
 export interface MatchAuditEntry {
@@ -152,31 +152,4 @@ export interface AdminNotification {
   registrationId?: string;
   createdAt: string;
   read: boolean;
-}
-
-export type PaymentMethodId = 'cih' | 'bmce' | 'mtn_momo';
-export type PaymentProofStatus = 'pending' | 'accepted' | 'rejected';
-
-export interface PaymentSubmission {
-  id: string;
-  userId: string;
-  gamertag: string;
-  playerName: string;
-  userEmail: string;
-  phone?: string;
-  tournamentId?: string;
-  tournamentName?: string;
-  paymentMethod: PaymentMethodId;
-  paymentMethodName: string;
-  amountMAD?: number;
-  proofData: string; // Base64 data URL (image or PDF)
-  proofName: string;
-  proofType: string;
-  proofSize?: string;
-  notes?: string;
-  status: PaymentProofStatus;
-  rejectionReason?: string;
-  createdAt: string;
-  reviewedAt?: string;
-  reviewedBy?: string;
 }

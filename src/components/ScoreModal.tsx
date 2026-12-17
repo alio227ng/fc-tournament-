@@ -27,6 +27,17 @@ export const ScoreModal: React.FC<ScoreModalProps> = ({ match, token, adminToken
 
     const s1 = parseInt(score1, 10);
     const s2 = parseInt(score2, 10);
+    const isKnockoutStage = ['playoffs', 'barrage', 'round_16', 'quarter_final', 'semi_final', 'final'].includes(
+      match.stage || ''
+    );
+    if (isKnockoutStage && s1 === s2) {
+      setError(
+        'Les rencontres à élimination directe (Playoffs et Phase Finale) ne peuvent pas se terminer par un match nul. Indiquez le score final ou après tirs au but.'
+      );
+      setLoading(false);
+      return;
+    }
+
     let updatedMatch: Match = {
       ...match,
       player1Score: isNaN(s1) ? 0 : s1,

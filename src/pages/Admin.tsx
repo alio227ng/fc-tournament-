@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext.tsx';
-import type { Tournament, Registration, Match, AdminNotification, User, PaymentSubmission } from '../types/index.ts';
+import type { Tournament, Registration, Match, AdminNotification, User } from '../types/index.ts';
 import { ScoreModal } from '../components/ScoreModal.tsx';
-import { formatDateFrench, formatMAD } from '../utils/format.ts';
+import { formatDateFrench } from '../utils/format.ts';
 import { apiClient, getLocalRegistrations } from '../services/apiClient.ts';
 import { INITIAL_REGISTRATIONS } from '../data/initialData.ts';
 import {
@@ -45,7 +45,6 @@ import {
   FileSpreadsheet,
   HelpCircle,
   UserCheck,
-  FileCheck2,
   Image as ImageIcon,
   ExternalLink,
   Send,
@@ -53,8 +52,8 @@ import {
   Share2,
   Copy,
   FileCode,
-  CreditCard,
   FileText,
+  MapPin,
 } from 'lucide-react';
 
 interface AdminProps {
@@ -74,20 +73,13 @@ interface TournamentsStatsItem {
 
 export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
   const { user, token } = useAuth();
-  const [adminTab, setAdminTab] = useState<'tournaments' | 'registrations' | 'payments' | 'users' | 'matches'>('registrations');
+  const [adminTab, setAdminTab] = useState<'tournaments' | 'registrations' | 'users' | 'matches'>('registrations');
 
   const [tournaments, setTournaments] = useState<Tournament[]>([]);
   const [matches, setMatches] = useState<Match[]>([]);
   const [selectedTournamentId, setSelectedTournamentId] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-
-  // Payments state (Effectuer mon paiement - Justificatifs)
-  const [allPayments, setAllPayments] = useState<PaymentSubmission[]>([]);
-  const [paymentsFilterStatus, setPaymentsFilterStatus] = useState<string>('all');
-  const [paymentsFilterMethod, setPaymentsFilterMethod] = useState<string>('all');
-  const [paymentsSearch, setPaymentsSearch] = useState<string>('');
-  const [selectedPaymentForDetail, setSelectedPaymentForDetail] = useState<PaymentSubmission | null>(null);
 
   // Users state (Registered player accounts)
   const [allUsers, setAllUsers] = useState<
@@ -103,7 +95,6 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
   const [tournamentsStats, setTournamentsStats] = useState<TournamentsStatsItem[]>([]);
   const [selectedRegistrationForDetail, setSelectedRegistrationForDetail] = useState<Registration | null>(null);
   const [exportingCsv, setExportingCsv] = useState<boolean>(false);
-  const [previewScreenshotUrl, setPreviewScreenshotUrl] = useState<{ url: string; title: string } | null>(null);
 
   // Notifications state
   const [notifications, setNotifications] = useState<AdminNotification[]>([]);
@@ -134,11 +125,11 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
   const [newTournDate, setNewTournDate] = useState<string>('2026-04-10');
   const [newTournTime, setNewTournTime] = useState<string>('15:00');
   const [newTournMax, setNewTournMax] = useState<number>(32);
-  const [newTournFee, setNewTournFee] = useState<number>(50);
+  const [newTournFormat, setNewTournFormat] = useState<'ucl' | 'single_elimination' | 'groups_playoffs'>('ucl');
   const [newTournPrize, setNewTournPrize] = useState<string>('2 000 MAD + Trophée');
   const [newTournLocation, setNewTournLocation] = useState<string>('Cyber Arena Al Qods');
   const [newTournRules, setNewTournRules] = useState<string>(
-    '1. Matchs de 6 min par mi-temps.\n2. Mode compétitif 95 en ligne.\n3. Élimination directe avec tirs au but en cas d’égalité.'
+    '1. Matchs de 5 min par mi-temps.\n2. Format UEFA Champions League (Phase de Championnat + Playoffs & Phase Finale).\n3. Mode compétitif 95 en ligne.'
   );
 
   // Edit tournament modal state
@@ -767,6 +758,7 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
           (r) =>
             r.playerName.toLowerCase().includes(q) ||
             r.gamertag.toLowerCase().includes(q) ||
+            (r.city && r.city.toLowerCase().includes(q)) ||
             (r.userEmail && r.userEmail.toLowerCase().includes(q)) ||
             (r.phone && r.phone.toLowerCase().includes(q))
         );
@@ -841,62 +833,12 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
     }
   };
 
-  const fetchPayments = async () => {
-    if (!adminVerified) return;
-    try {
-      const list = await apiClient.getAdminPayments(adminToken);
-      setAllPayments(list);
-    } catch (err) {
-      console.error('Error fetching admin payments:', err);
-    }
-  };
-
-  const handleUpdatePaymentStatus = async (
-    id: string,
-    status: 'accepted' | 'rejected',
-    rejectionReason?: string
-  ) => {
-    try {
-      let reason = rejectionReason;
-      if (status === 'rejected' && !reason) {
-        const inputReason = prompt('Motif du refus du justificatif (ex: Reçu illisible, montant incorrect, etc.) :');
-        if (inputReason === null) return; // User cancelled
-        reason = inputReason || 'Justificatif non conforme';
-      }
-
-      const res = await apiClient.updatePaymentStatus(id, status, reason, adminToken);
-      if (res.success) {
-        setMessage({
-          type: 'success',
-          text: `Justificatif ${status === 'accepted' ? 'accepté' : 'refusé'} avec succès.`,
-        });
-        await fetchPayments();
-        await fetchRegistrations();
-      } else {
-        setMessage({ type: 'error', text: res.message || 'Erreur lors de la mise à jour.' });
-      }
-    } catch {
-      setMessage({ type: 'error', text: 'Impossible de joindre le serveur.' });
-    }
-  };
-
-  const handleDownloadPaymentProofFile = (payment: PaymentSubmission) => {
-    if (!payment.proofData) return;
-    const a = document.createElement('a');
-    a.href = payment.proofData;
-    a.download = payment.proofName || `justificatif-${payment.gamertag}`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-  };
-
   useEffect(() => {
     if (adminVerified) {
       fetchAdminData();
       fetchRegistrations();
       fetchNotifications();
       fetchUsers();
-      fetchPayments();
       fetchSupabaseLiveStatus();
     }
   }, [adminVerified]);
@@ -1097,7 +1039,8 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
           startDate: newTournDate,
           time: newTournTime,
           maxParticipants: newTournMax,
-          entryFeeMAD: newTournFee,
+          format: newTournFormat,
+          entryFeeMAD: 0,
           prizePool: newTournPrize,
           location: newTournLocation,
           rules: newTournRules,
@@ -1263,30 +1206,6 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
     }
   };
 
-  // Handle Download Payment Proof Screenshot
-  const handleDownloadPaymentProof = async (reg: Registration) => {
-    if (!token) return;
-    try {
-      const res = await fetch(`/api/admin/registrations/${reg.id}/payment-proof`, {
-        headers: getAdminHeaders(),
-      });
-      if (!res.ok) {
-        setMessage({ type: 'error', text: 'Impossible de télécharger la preuve de paiement.' });
-        return;
-      }
-      const blob = await res.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = reg.paymentProofName || `preuve-paiement-${reg.gamertag}.png`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-    } catch (err) {
-      console.error('Error downloading payment proof:', err);
-    }
-  };
 
   // Export CSV
   const handleExportCSV = async () => {
@@ -1379,7 +1298,7 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
     }
   };
 
-  // Handle Generate Bracket
+  // Handle Generate Bracket / League Phase
   const handleGenerateBracket = async (tournId: string) => {
     if (!confirm('Générer les confrontations tirera au sort les joueurs confirmés et créera les matchs. Continuer ?')) return;
 
@@ -1401,6 +1320,37 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
       }
     } catch {
       setMessage({ type: 'error', text: 'Erreur lors de la génération.' });
+    }
+  };
+
+  // Handle Generate UCL Playoffs & Knockout Phase from Standings
+  const handleGeneratePlayoffs = async (tournId: string) => {
+    if (
+      !confirm(
+        'Générer les Playoffs et la Phase Finale UEFA Champions League à partir du classement actuel de la Phase de Championnat ?'
+      )
+    ) {
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/admin/tournaments/${tournId}/generate-playoffs`, {
+        method: 'POST',
+        headers: getAdminHeaders(),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setMessage({ type: 'error', text: data.error || 'Erreur de génération des Playoffs.' });
+      } else {
+        setMessage({ type: 'success', text: data.message });
+        await fetchAdminData();
+        const updatedDetail = await (await fetch(`/api/tournaments/${tournId}`, {
+          headers: getAdminHeaders(),
+        })).json();
+        setSelectedTournamentDetail(updatedDetail);
+      }
+    } catch {
+      setMessage({ type: 'error', text: 'Erreur lors de la génération des Playoffs.' });
     }
   };
 
@@ -1675,12 +1625,6 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
               icon: UserCheck,
             },
             {
-              id: 'payments',
-              label: 'Justificatifs de Paiement',
-              badge: allPayments.length,
-              icon: CreditCard,
-            },
-            {
               id: 'users',
               label: 'Comptes Joueurs Inscrits',
               badge: allUsers.length,
@@ -1929,7 +1873,7 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
                   <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
-                    placeholder="Rechercher par nom, pseudo, email ou tél..."
+                    placeholder="Rechercher par nom, pseudo, ville, email ou tél..."
                     value={registrationsSearch}
                     onChange={(e) => setRegistrationsSearch(e.target.value)}
                     className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#121824] border border-[#222e44] text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#00ff66]"
@@ -2015,9 +1959,9 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
                       <tr>
                         <th className="px-5 py-3.5">Dossard</th>
                         <th className="px-5 py-3.5">Joueur (Pseudo & Nom)</th>
+                        <th className="px-5 py-3.5">Ville</th>
                         <th className="px-5 py-3.5">Contact (Tél & E-mail)</th>
                         <th className="px-5 py-3.5">Tournoi</th>
-                        <th className="px-5 py-3.5">Preuve Paiement</th>
                         <th className="px-5 py-3.5">Date Inscription</th>
                         <th className="px-5 py-3.5 text-center">Statut</th>
                         <th className="px-5 py-3.5 text-center">Invitation WhatsApp</th>
@@ -2058,6 +2002,14 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
                             </div>
                           </td>
 
+                          {/* Ville */}
+                          <td className="px-5 py-3.5 text-slate-200 font-medium">
+                            <div className="flex items-center gap-1.5">
+                              <MapPin className="w-3.5 h-3.5 text-[#00ff66] shrink-0" />
+                              <span>{reg.city || 'Non renseignée'}</span>
+                            </div>
+                          </td>
+
                           {/* Contact */}
                           <td className="px-5 py-3.5 font-mono text-slate-300">
                             {reg.phone ? (
@@ -2087,42 +2039,6 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
                             <span className="block font-semibold text-white truncate max-w-[170px]">
                               {reg.tournamentName || 'Tournoi FC'}
                             </span>
-                          </td>
-
-                          {/* Capture / Preuve de Paiement */}
-                          <td className="px-5 py-3.5">
-                            {reg.paymentProof ? (
-                              <div className="flex items-center gap-2">
-                                <button
-                                  onClick={() =>
-                                    setPreviewScreenshotUrl({
-                                      url: reg.paymentProof!,
-                                      title: `Capture de ${reg.playerName} (${reg.gamertag})`,
-                                    })
-                                  }
-                                  className="relative w-10 h-10 rounded-lg overflow-hidden border border-[#233149] hover:border-[#00ff66] transition-colors group cursor-pointer shrink-0 bg-black"
-                                  title="Agrandir la capture du paiement"
-                                >
-                                  <img
-                                    src={reg.paymentProof}
-                                    alt="Reçu de paiement"
-                                    className="w-full h-full object-cover"
-                                  />
-                                  <div className="absolute inset-0 bg-black/40 group-hover:bg-black/10 flex items-center justify-center transition-colors">
-                                    <Eye className="w-3.5 h-3.5 text-white opacity-80 group-hover:opacity-100" />
-                                  </div>
-                                </button>
-                                <button
-                                  onClick={() => handleDownloadPaymentProof(reg)}
-                                  className="p-1.5 rounded-lg bg-[#141d2c] hover:bg-[#1f2b3e] text-slate-300 hover:text-[#00ff66] transition-colors cursor-pointer"
-                                  title="Télécharger le fichier de preuve"
-                                >
-                                  <Download className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            ) : (
-                              <span className="text-slate-500 text-[11px] font-mono">Non fournie</span>
-                            )}
                           </td>
 
                           {/* Date Inscription */}
@@ -2285,276 +2201,6 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
           </div>
         )}
 
-        {/* ======================================================== */}
-        {/* TAB: JUSTIFICATIFS DE PAIEMENT (Effectuer mon paiement)   */}
-        {/* ======================================================== */}
-        {adminTab === 'payments' && (
-          <div className="space-y-6 animate-in fade-in duration-200">
-            {/* Header */}
-            <div className="p-6 rounded-3xl bg-[#0c1017] border border-[#1b2538] flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2 text-xs font-mono text-[#00ff66] uppercase">
-                  <CreditCard className="w-4 h-4 text-[#00ff66]" />
-                  <span>GESTION DES VIREMENTS & MOBILE MONEY</span>
-                </div>
-                <h2 className="font-display text-2xl font-black text-white uppercase tracking-tight">
-                  Justificatifs de Paiement ({allPayments.length})
-                </h2>
-                <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
-                  Consultez les preuves de virement (CIH Bank, BMCE Bank, MTN MoMo) déposées par les joueurs. Vous pouvez prévisualiser la capture ou le PDF, accepter ou refuser chaque justificatif et notifier automatiquement le compétiteur.
-                </p>
-              </div>
-
-              <button
-                onClick={fetchPayments}
-                className="px-4 py-2.5 rounded-xl bg-[#141b27] hover:bg-[#1a2333] border border-[#222e44] text-xs font-bold text-slate-300 hover:text-white transition-colors cursor-pointer flex items-center gap-2 shrink-0"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>Actualiser les paiements</span>
-              </button>
-            </div>
-
-            {/* Filters */}
-            <div className="p-4 rounded-2xl bg-[#0d121c] border border-[#1a2334] flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-2">
-                  <Filter className="w-3.5 h-3.5 text-slate-400" />
-                  <span className="text-slate-400 font-mono">Statut :</span>
-                  <select
-                    value={paymentsFilterStatus}
-                    onChange={(e) => setPaymentsFilterStatus(e.target.value)}
-                    className="px-3 py-1.5 rounded-lg bg-[#111722] border border-[#222e44] text-white focus:outline-none focus:border-[#00ff66]"
-                  >
-                    <option value="all">Tous les statuts ({allPayments.length})</option>
-                    <option value="pending">
-                      En attente ({allPayments.filter((p) => p.status === 'pending').length})
-                    </option>
-                    <option value="accepted">
-                      Acceptés ({allPayments.filter((p) => p.status === 'accepted').length})
-                    </option>
-                    <option value="rejected">
-                      Refusés ({allPayments.filter((p) => p.status === 'rejected').length})
-                    </option>
-                  </select>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span className="text-slate-400 font-mono">Moyen :</span>
-                  <select
-                    value={paymentsFilterMethod}
-                    onChange={(e) => setPaymentsFilterMethod(e.target.value)}
-                    className="px-3 py-1.5 rounded-lg bg-[#111722] border border-[#222e44] text-white focus:outline-none focus:border-[#00ff66]"
-                  >
-                    <option value="all">Tous les moyens</option>
-                    <option value="cih">CIH BANK</option>
-                    <option value="bmce">BMCE BANK</option>
-                    <option value="mtn_momo">MTN MOMO</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="relative w-full sm:w-64">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-500" />
-                <input
-                  type="text"
-                  value={paymentsSearch}
-                  onChange={(e) => setPaymentsSearch(e.target.value)}
-                  placeholder="Rechercher par pseudo, email..."
-                  className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[#111722] border border-[#222e44] text-white placeholder-slate-500 text-xs focus:outline-none focus:border-[#00ff66]"
-                />
-              </div>
-            </div>
-
-            {/* Payments Table */}
-            {(() => {
-              let filtered = [...allPayments];
-              if (paymentsFilterStatus !== 'all') {
-                filtered = filtered.filter((p) => p.status === paymentsFilterStatus);
-              }
-              if (paymentsFilterMethod !== 'all') {
-                filtered = filtered.filter((p) => p.paymentMethod === paymentsFilterMethod);
-              }
-              if (paymentsSearch.trim()) {
-                const q = paymentsSearch.trim().toLowerCase();
-                filtered = filtered.filter(
-                  (p) =>
-                    p.gamertag.toLowerCase().includes(q) ||
-                    p.playerName.toLowerCase().includes(q) ||
-                    p.userEmail.toLowerCase().includes(q) ||
-                    (p.phone && p.phone.includes(q))
-                );
-              }
-
-              if (filtered.length === 0) {
-                return (
-                  <div className="p-12 text-center rounded-3xl bg-[#0c1017] border border-[#1b2538] space-y-3">
-                    <CreditCard className="w-10 h-10 text-slate-600 mx-auto" />
-                    <p className="text-sm text-slate-400">Aucun justificatif de paiement ne correspond aux critères.</p>
-                  </div>
-                );
-              }
-
-              return (
-                <div className="rounded-3xl bg-[#0b0f16] border border-[#1c2538] overflow-hidden shadow-xl">
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead className="bg-[#0e1420] text-slate-400 font-mono text-[11px] uppercase border-b border-[#1b2538]">
-                        <tr>
-                          <th className="px-5 py-3.5">Date & Heure</th>
-                          <th className="px-5 py-3.5">Joueur (Gamertag)</th>
-                          <th className="px-5 py-3.5">Moyen & Montant</th>
-                          <th className="px-5 py-3.5">Tournoi</th>
-                          <th className="px-5 py-3.5">Justificatif</th>
-                          <th className="px-5 py-3.5">Statut</th>
-                          <th className="px-5 py-3.5 text-right">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#172030] text-slate-300">
-                        {filtered.map((item) => {
-                          const isPdf = item.proofType?.includes('pdf') || item.proofName?.toLowerCase().endsWith('.pdf');
-                          return (
-                            <tr key={item.id} className="hover:bg-[#0f1522] transition-colors">
-                              {/* Date */}
-                              <td className="px-5 py-3.5 font-mono text-[11px] text-slate-400 whitespace-nowrap">
-                                <div>{new Date(item.createdAt).toLocaleDateString('fr-FR')}</div>
-                                <div className="text-[10px] text-slate-500">
-                                  {new Date(item.createdAt).toLocaleTimeString('fr-FR', {
-                                    hour: '2-digit',
-                                    minute: '2-digit',
-                                  })}
-                                </div>
-                              </td>
-
-                              {/* Joueur */}
-                              <td className="px-5 py-3.5">
-                                <div className="font-bold text-white text-xs">{item.gamertag}</div>
-                                <div className="text-[11px] text-slate-400">{item.playerName}</div>
-                                <div className="text-[10px] text-slate-500 font-mono">{item.userEmail}</div>
-                              </td>
-
-                              {/* Moyen & Montant */}
-                              <td className="px-5 py-3.5">
-                                <span className="inline-block px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-[#141d2c] text-[#00ff66] border border-[#222e42] mb-1">
-                                  {item.paymentMethod.toUpperCase()}
-                                </span>
-                                <div className="text-white font-mono font-bold text-xs">
-                                  {item.amountMAD || 49.99} MAD
-                                </div>
-                              </td>
-
-                              {/* Tournoi */}
-                              <td className="px-5 py-3.5 text-slate-300">
-                                <span className="block font-semibold text-white truncate max-w-[170px]">
-                                  {item.tournamentName || 'Tournoi FC'}
-                                </span>
-                              </td>
-
-                              {/* Justificatif */}
-                              <td className="px-5 py-3.5">
-                                <div className="flex items-center gap-2">
-                                  {isPdf ? (
-                                    <button
-                                      onClick={() => handleDownloadPaymentProofFile(item)}
-                                      className="w-10 h-10 rounded-lg bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 hover:scale-105 transition-transform cursor-pointer"
-                                      title="Télécharger le reçu PDF"
-                                    >
-                                      <FileText className="w-5 h-5" />
-                                    </button>
-                                  ) : (
-                                    <button
-                                      onClick={() =>
-                                        setPreviewScreenshotUrl({
-                                          url: item.proofData,
-                                          title: `Justificatif de ${item.gamertag} (${item.paymentMethodName})`,
-                                        })
-                                      }
-                                      className="relative w-10 h-10 rounded-lg overflow-hidden border border-[#233149] hover:border-[#00ff66] transition-colors group cursor-pointer bg-black"
-                                      title="Agrandir la capture du paiement"
-                                    >
-                                      <img
-                                        src={item.proofData}
-                                        alt="Reçu"
-                                        className="w-full h-full object-cover"
-                                      />
-                                      <div className="absolute inset-0 bg-black/40 group-hover:bg-black/10 flex items-center justify-center transition-colors">
-                                        <Eye className="w-3.5 h-3.5 text-white opacity-80 group-hover:opacity-100" />
-                                      </div>
-                                    </button>
-                                  )}
-
-                                  <button
-                                    onClick={() => handleDownloadPaymentProofFile(item)}
-                                    className="p-1.5 rounded-lg bg-[#141d2c] hover:bg-[#1f2b3e] text-slate-300 hover:text-[#00ff66] transition-colors cursor-pointer"
-                                    title="Télécharger le fichier justificatif"
-                                  >
-                                    <Download className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-                              </td>
-
-                              {/* Statut */}
-                              <td className="px-5 py-3.5 whitespace-nowrap">
-                                <span
-                                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold ${
-                                    item.status === 'accepted'
-                                      ? 'bg-[#00ff66]/15 text-[#00ff66] border border-[#00ff66]/30'
-                                      : item.status === 'rejected'
-                                      ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
-                                      : 'bg-amber-400/15 text-amber-400 border border-amber-400/30'
-                                  }`}
-                                >
-                                  {item.status === 'accepted' ? (
-                                    <>
-                                      <CheckCircle2 className="w-3 h-3 text-[#00ff66]" />
-                                      <span>Accepté</span>
-                                    </>
-                                  ) : item.status === 'rejected' ? (
-                                    <>
-                                      <XCircle className="w-3 h-3 text-rose-400" />
-                                      <span>Refusé</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Clock className="w-3 h-3 text-amber-400" />
-                                      <span>En attente</span>
-                                    </>
-                                  )}
-                                </span>
-                              </td>
-
-                              {/* Actions */}
-                              <td className="px-5 py-3.5 text-right whitespace-nowrap space-x-1.5">
-                                {item.status !== 'accepted' && (
-                                  <button
-                                    onClick={() => handleUpdatePaymentStatus(item.id, 'accepted')}
-                                    className="px-2.5 py-1.5 rounded-lg bg-[#00ff66]/15 text-[#00ff66] hover:bg-[#00ff66] hover:text-black font-semibold text-[11px] transition-all cursor-pointer"
-                                    title="Accepter ce justificatif de paiement"
-                                  >
-                                    Accepter
-                                  </button>
-                                )}
-
-                                {item.status !== 'rejected' && (
-                                  <button
-                                    onClick={() => handleUpdatePaymentStatus(item.id, 'rejected')}
-                                    className="px-2.5 py-1.5 rounded-lg bg-amber-500/15 text-amber-400 hover:bg-amber-500 hover:text-black font-semibold text-[11px] transition-all cursor-pointer"
-                                    title="Refuser ce justificatif de paiement"
-                                  >
-                                    Refuser
-                                  </button>
-                                )}
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              );
-            })()}
-          </div>
-        )}
 
         {/* ======================================================== */}
         {/* TAB: COMPTES JOUEURS INSCRITS SUR LA PLATEFORME          */}
@@ -2629,6 +2275,7 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
                     <thead className="bg-[#101622] text-slate-400 uppercase font-mono text-[11px] border-b border-[#1b2538]">
                       <tr>
                         <th className="px-5 py-3.5">Joueur (Pseudo & Nom)</th>
+                        <th className="px-5 py-3.5">Ville</th>
                         <th className="px-5 py-3.5">Adresse E-mail</th>
                         <th className="px-5 py-3.5">Équipe Favorite</th>
                         <th className="px-5 py-3.5">Date Inscription Compte</th>
@@ -2671,6 +2318,14 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
                                     {u.firstName || u.lastName ? `${u.firstName || ''} ${u.lastName || ''}`.trim() : 'Nom non renseigné'}
                                   </span>
                                 </div>
+                              </div>
+                            </td>
+
+                            {/* Ville */}
+                            <td className="px-5 py-3.5 text-slate-200 font-medium">
+                              <div className="flex items-center gap-1.5">
+                                <MapPin className="w-3.5 h-3.5 text-[#00ff66] shrink-0" />
+                                <span>{u.city || 'Non renseignée'}</span>
                               </div>
                             </td>
 
@@ -2803,8 +2458,14 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
                       <span className="text-[#00ff66] font-semibold">{t.confirmedCount || 0} / {t.maxParticipants}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Frais :</span>
-                      <span>{formatMAD(t.entryFeeMAD)}</span>
+                      <span className="text-slate-500">Format :</span>
+                      <span className="text-white">
+                        {t.format === 'ucl' || t.format === 'aller_retour' || t.format === 'championship'
+                          ? 'UEFA Champions League'
+                          : t.format === 'groups_playoffs'
+                          ? 'Poules + Finales'
+                          : 'Élimination Directe'}
+                      </span>
                     </div>
                     <div className="flex justify-between text-yellow-400">
                       <span className="text-slate-500">Dotation :</span>
@@ -2867,12 +2528,13 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
                     onClick={() => handleGenerateBracket(selectedTournamentId)}
                     className="px-4 py-2 rounded-xl bg-[#00ff66] text-black font-display font-bold text-xs uppercase tracking-wider hover:bg-[#00e65c] transition-all flex items-center gap-1.5 cursor-pointer shadow-[0_0_15px_rgba(0,255,102,0.3)]"
                   >
-                    {selectedTournamentDetail.format === 'aller_retour' ||
+                    {selectedTournamentDetail.format === 'ucl' ||
+                    selectedTournamentDetail.format === 'aller_retour' ||
                     selectedTournamentDetail.format === 'championship' ||
                     selectedTournamentDetail.name.toLowerCase().includes('championnat') ? (
                       <>
                         <Calendar className="w-3.5 h-3.5" />
-                        <span>Générer le Calendrier</span>
+                        <span>Générer Phase de Ligue (UCL)</span>
                       </>
                     ) : (
                       <>
@@ -2881,6 +2543,19 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
                       </>
                     )}
                   </button>
+
+                  {(selectedTournamentDetail.format === 'ucl' ||
+                    selectedTournamentDetail.format === 'aller_retour' ||
+                    selectedTournamentDetail.format === 'championship' ||
+                    selectedTournamentDetail.name.toLowerCase().includes('championnat')) && (
+                    <button
+                      onClick={() => handleGeneratePlayoffs(selectedTournamentId)}
+                      className="px-4 py-2 rounded-xl bg-cyan-400 text-black font-display font-bold text-xs uppercase tracking-wider hover:bg-cyan-300 transition-all flex items-center gap-1.5 cursor-pointer shadow-[0_0_15px_rgba(34,211,238,0.25)]"
+                    >
+                      <GitBranch className="w-3.5 h-3.5" />
+                      <span>Générer Playoffs & Phase Finale</span>
+                    </button>
+                  )}
 
                   <button
                     onClick={() =>
@@ -3175,55 +2850,12 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
                     </span>
                   </div>
 
-                  {/* Preuve de paiement reçue */}
-                  <div className="p-4 rounded-2xl bg-[#0e131d] border border-[#1b2333] space-y-3 col-span-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-white flex items-center gap-1.5 uppercase font-display">
-                        <FileCheck2 className="w-4 h-4 text-[#00ff66]" />
-                        <span>Preuve de Paiement Fournie</span>
-                      </span>
-                      {selectedRegistrationForDetail.paymentProof && (
-                        <button
-                          type="button"
-                          onClick={() => handleDownloadPaymentProof(selectedRegistrationForDetail)}
-                          className="px-2.5 py-1 rounded-lg bg-[#141d2c] hover:bg-[#00ff66] hover:text-black text-xs font-semibold text-[#00ff66] transition-colors flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <Download className="w-3.5 h-3.5" />
-                          <span>Télécharger le reçu</span>
-                        </button>
-                      )}
-                    </div>
-
-                    {selectedRegistrationForDetail.paymentProof ? (
-                      <div className="space-y-2">
-                        <div
-                          onClick={() =>
-                            setPreviewScreenshotUrl({
-                              url: selectedRegistrationForDetail.paymentProof!,
-                              title: `Capture de paiement - ${selectedRegistrationForDetail.playerName} (${selectedRegistrationForDetail.gamertag})`,
-                            })
-                          }
-                          className="relative max-h-56 rounded-xl overflow-hidden bg-black border border-[#222e44] group cursor-pointer flex items-center justify-center"
-                        >
-                          <img
-                            src={selectedRegistrationForDetail.paymentProof}
-                            alt="Preuve de paiement du joueur"
-                            className="max-h-56 w-auto object-contain"
-                          />
-                          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity gap-2 text-white font-medium text-xs">
-                            <Eye className="w-4 h-4 text-[#00ff66]" />
-                            <span>Cliquez pour agrandir</span>
-                          </div>
-                        </div>
-                        <p className="text-[11px] font-mono text-slate-400">
-                          Nom du fichier : <span className="text-slate-200">{selectedRegistrationForDetail.paymentProofName || 'capture_paiement.png'}</span>
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="py-4 text-center text-slate-500 font-mono text-xs">
-                        Aucune capture d'écran de paiement jointe à cette inscription.
-                      </div>
-                    )}
+                  <div className="p-3.5 rounded-xl bg-[#0e131d] border border-[#1b2333] space-y-1 col-span-2">
+                    <span className="text-[10px] font-mono text-slate-500 uppercase block">Ville de résidence</span>
+                    <span className="font-semibold text-white flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-[#00ff66]" />
+                      <span>{selectedRegistrationForDetail.city || 'Non renseignée'}</span>
+                    </span>
                   </div>
 
                   {/* Suivi Invitation Officielle WhatsApp */}
@@ -3434,14 +3066,16 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
                     />
                   </div>
                   <div>
-                    <label className="block text-slate-300 font-medium mb-1">Frais (MAD)</label>
-                    <input
-                      type="number"
-                      min="0"
-                      value={newTournFee}
-                      onChange={(e) => setNewTournFee(parseFloat(e.target.value))}
+                    <label className="block text-slate-300 font-medium mb-1">Format</label>
+                    <select
+                      value={newTournFormat}
+                      onChange={(e) => setNewTournFormat(e.target.value as any)}
                       className="w-full px-3.5 py-2 rounded-xl bg-[#101520] border border-[#1e2738] text-white focus:outline-none focus:border-[#00ff66]"
-                    />
+                    >
+                      <option value="ucl">UEFA Champions League</option>
+                      <option value="single_elimination">Élimination directe</option>
+                      <option value="groups_playoffs">Poules puis Finales</option>
+                    </select>
                   </div>
                   <div>
                     <label className="block text-slate-300 font-medium mb-1">Dotation / Prix</label>
@@ -3534,8 +3168,8 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
                       onChange={(e) => setEditingTournament({ ...editingTournament, format: e.target.value as any })}
                       className="w-full px-3.5 py-2 rounded-xl bg-[#101520] border border-[#1e2738] text-white focus:outline-none focus:border-[#00ff66]"
                     >
+                      <option value="ucl">UEFA Champions League</option>
                       <option value="single_elimination">Élimination directe</option>
-                      <option value="aller_retour">Aller-Retour</option>
                       <option value="groups_playoffs">Poules puis Finales</option>
                     </select>
                   </div>
@@ -3562,22 +3196,13 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-slate-300 font-medium mb-1">Capacité</label>
                     <input
                       type="number"
                       value={editingTournament.maxParticipants}
                       onChange={(e) => setEditingTournament({ ...editingTournament, maxParticipants: parseInt(e.target.value, 10) })}
-                      className="w-full px-3.5 py-2 rounded-xl bg-[#101520] border border-[#1e2738] text-white focus:outline-none focus:border-[#00ff66]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-slate-300 font-medium mb-1">Frais (MAD)</label>
-                    <input
-                      type="number"
-                      value={editingTournament.entryFeeMAD}
-                      onChange={(e) => setEditingTournament({ ...editingTournament, entryFeeMAD: parseFloat(e.target.value) })}
                       className="w-full px-3.5 py-2 rounded-xl bg-[#101520] border border-[#1e2738] text-white focus:outline-none focus:border-[#00ff66]"
                     />
                   </div>
@@ -3637,49 +3262,6 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
           />
         )}
 
-        {/* ======================================================== */}
-        {/* MODAL: PAYMENT PROOF SCREENSHOT LIGHTBOX                 */}
-        {/* ======================================================== */}
-        {previewScreenshotUrl && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-200"
-            onClick={() => setPreviewScreenshotUrl(null)}
-          >
-            <div
-              className="relative max-w-4xl max-h-[90vh] bg-[#0c1017] border border-[#243147] rounded-3xl overflow-hidden shadow-2xl flex flex-col"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="px-5 py-3.5 bg-[#121824] border-b border-[#1c2638] flex items-center justify-between">
-                <span className="font-display text-sm font-bold text-white uppercase truncate pr-4">
-                  {previewScreenshotUrl.title || "Capture d'écran du paiement"}
-                </span>
-                <div className="flex items-center gap-2">
-                  <a
-                    href={previewScreenshotUrl.url}
-                    download="preuve-paiement.png"
-                    className="px-3 py-1.5 rounded-lg bg-[#00ff66] text-black font-bold text-xs uppercase hover:bg-[#00e65c] transition-colors flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Télécharger</span>
-                  </a>
-                  <button
-                    onClick={() => setPreviewScreenshotUrl(null)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1a2333] cursor-pointer"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-              </div>
-              <div className="p-4 overflow-auto flex items-center justify-center bg-black/50">
-                <img
-                  src={previewScreenshotUrl.url}
-                  alt="Aperçu capture du paiement"
-                  className="max-h-[75vh] w-auto object-contain rounded-xl shadow-lg border border-[#1e283a]"
-                />
-              </div>
-            </div>
-          </div>
-        )}
 
         {/* ======================================================== */}
         {/* MODAL: HOSTINGER DEPLOYMENT PACKAGES DOWNLOAD            */}

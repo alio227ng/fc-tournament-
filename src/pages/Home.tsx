@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { Tournament, Match, PlayerLeaderboard } from '../types/index.ts';
 import { useAuth } from '../context/AuthContext.tsx';
-import { formatDateFrench, formatMAD } from '../utils/format.ts';
+import { formatDateFrench } from '../utils/format.ts';
 import { apiClient } from '../services/apiClient.ts';
 import {
   Trophy,
@@ -15,7 +15,6 @@ import {
   Flame,
   Award,
 } from 'lucide-react';
-import { PaymentSection } from '../components/PaymentSection.tsx';
 
 interface HomeProps {
   onNavigate: (page: string, param?: string) => void;
@@ -203,14 +202,11 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                       </div>
                     </div>
 
-                    {/* Bottom of poster overlay: Dotation and Fee */}
+                    {/* Bottom of poster overlay: Dotation */}
                     <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3">
                       <div className="bg-[#00ff66]/15 border border-[#00ff66]/40 backdrop-blur-md px-3.5 py-1.5 rounded-xl text-xs font-mono font-bold text-[#00ff66] flex items-center gap-1.5 shadow-lg">
                         <Trophy className="w-4 h-4 text-[#00ff66] shrink-0" />
                         <span className="truncate">{tournament.prizePool}</span>
-                      </div>
-                      <div className="bg-[#07090e]/90 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-[#222e44] text-xs font-mono font-bold text-white">
-                        Frais : <span className="text-[#00ff66]">{formatMAD(tournament.entryFeeMAD)}</span>
                       </div>
                     </div>
                   </div>
@@ -249,8 +245,8 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                         <div className="truncate">
                           <span className="text-[10px] text-slate-400 block uppercase">Format</span>
                           <span className="font-semibold text-white truncate">
-                            {tournament.format === 'aller_retour'
-                              ? 'Aller-Retour'
+                            {tournament.format === 'ucl' || tournament.format === 'aller_retour' || tournament.format === 'championship'
+                              ? 'UEFA Champions League'
                               : tournament.format === 'groups_playoffs'
                               ? 'Poules + Finales'
                               : 'Élimination Directe'}
@@ -413,9 +409,6 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* SECTION PAIEMENT OFFICIEL : EFFECTUER MON PAIEMENT */}
-      <PaymentSection tournaments={tournaments} onNavigate={onNavigate} />
-
       {/* Official Rules & Fair-Play Callout Section */}
       <section className="py-12 bg-gradient-to-b from-[#07090e] to-[#0a0e16] border-t border-[#161e2c]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -429,7 +422,7 @@ export const Home: React.FC<HomeProps> = ({ onNavigate }) => {
                 Cadre de jeu équitable, certifié & transparent
               </h3>
               <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-                Format 5 min par mi-temps, formule Aller-Retour, contrôle technique des manettes, vérification rigoureuse des captures d'écran et tolérance zéro envers la fraude.
+                Format 5 min par mi-temps, système UEFA Champions League (Phase de Championnat + Playoffs & Phase Finale), contrôle technique des manettes et tolérance zéro envers la fraude.
               </p>
             </div>
 

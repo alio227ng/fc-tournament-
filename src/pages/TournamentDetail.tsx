@@ -6,8 +6,9 @@ import { RegistrationModal } from '../components/RegistrationModal.tsx';
 import { apiClient } from '../services/apiClient.ts';
 import { LeagueStandingsTable } from '../components/LeagueStandingsTable.tsx';
 import { LeagueSchedule } from '../components/LeagueSchedule.tsx';
+import { TournamentBracket } from '../components/TournamentBracket.tsx';
 import { OfficialRulesSection } from '../components/OfficialRulesSection.tsx';
-import { formatDateFrench, formatMAD } from '../utils/format.ts';
+import { formatDateFrench } from '../utils/format.ts';
 import {
   Calendar,
   Trophy,
@@ -37,7 +38,7 @@ export const TournamentDetail: React.FC<TournamentDetailProps> = ({
     (Tournament & { registrations?: Registration[]; matches?: Match[] }) | null
   >(null);
   const [loading, setLoading] = useState<boolean>(true);
-  const [activeTab, setActiveTab] = useState<'overview' | 'standings' | 'matches'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'standings' | 'matches' | 'bracket'>('overview');
   const [actionLoading, setActionLoading] = useState<boolean>(false);
   const [actionMessage, setActionMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -53,6 +54,7 @@ export const TournamentDetail: React.FC<TournamentDetailProps> = ({
       if (data) {
         setTournament(data);
         const isLeague =
+          data.format === 'ucl' ||
           data.format === 'aller_retour' ||
           data.format === 'championship' ||
           (data.name && data.name.toLowerCase().includes('championnat'));
@@ -139,6 +141,19 @@ export const TournamentDetail: React.FC<TournamentDetailProps> = ({
     (r) => r.status === 'confirmed'
   );
   const matchesList = tournament.matches || [];
+  const knockoutMatches = matchesList.filter((m) => {
+    const st = (m.stage || '').toLowerCase();
+    const sn = (m.stageName || '').toLowerCase();
+    return (
+      ['playoffs', 'barrage', 'round_16', 'quarter_final', 'semi_final', 'final'].includes(st) ||
+      sn.includes('playoff') ||
+      sn.includes('barrage') ||
+      sn.includes('huitième') ||
+      sn.includes('quart') ||
+      sn.includes('demi') ||
+      sn.includes('finale')
+    );
+  });
 
   return (
     <div className="min-h-screen bg-[#07090e] text-slate-200 py-8 px-4 sm:px-6 lg:px-8">
@@ -199,13 +214,6 @@ export const TournamentDetail: React.FC<TournamentDetailProps> = ({
           <div className="p-6 bg-[#0e131d] border-t border-[#1a2333] flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-6 text-xs text-slate-300">
               <div>
-                <span className="text-slate-500 block text-[10px] uppercase font-mono">Frais d'inscription</span>
-                <span className="font-bold text-white text-sm">
-                  {formatMAD(tournament.entryFeeMAD)}
-                </span>
-              </div>
-              <div className="h-8 w-px bg-[#1e2738] hidden sm:block" />
-              <div>
                 <span className="text-slate-500 block text-[10px] uppercase font-mono">Places restantes</span>
                 <span className="font-bold text-white text-sm">
                   {isOpen ? (
@@ -220,11 +228,11 @@ export const TournamentDetail: React.FC<TournamentDetailProps> = ({
                 </span>
               </div>
               <div className="h-8 w-px bg-[#1e2738] hidden sm:block" />
-              <div className="hidden sm:block">
+              <div>
                 <span className="text-slate-500 block text-[10px] uppercase font-mono">Format</span>
                 <span className="font-semibold text-slate-300 text-xs">
-                  {tournament.format === 'aller_retour'
-                    ? 'Aller-Retour'
+                  {tournament.format === 'ucl' || tournament.format === 'aller_retour' || tournament.format === 'championship'
+                    ? 'UEFA Champions League'
                     : tournament.format === 'groups_playoffs'
                     ? 'Poules + Finales'
                     : 'Élimination Directe'}
@@ -316,19 +324,24 @@ export const TournamentDetail: React.FC<TournamentDetailProps> = ({
         {/* Tab Navigation Controls */}
         {(() => {
           const isLeagueFormat =
+            tournament.format === 'ucl' ||
             tournament.format === 'aller_retour' ||
             tournament.format === 'championship' ||
             tournament.name.toLowerCase().includes('championnat');
 
           const tabs = isLeagueFormat
             ? [
-                { id: 'standings', label: 'Classement', icon: Trophy },
+                { id: 'standings', label: 'Classement · Phase de Ligue', icon: Trophy },
                 { id: 'matches', label: `Calendrier des Matchs (${matchesList.length})`, icon: Calendar },
+                { id: 'bracket', label: `Playoffs & Phase Finale (${knockoutMatches.length})`, icon: Shield },
                 { id: 'overview', label: 'Règlement & Modalités', icon: FileText },
               ]
             : [
                 { id: 'overview', label: 'Vue d’ensemble & Règlement', icon: FileText },
                 { id: 'matches', label: `Calendrier des Matchs (${matchesList.length})`, icon: Calendar },
+                ...(knockoutMatches.length > 0
+                  ? [{ id: 'bracket', label: `Tableau Final (${knockoutMatches.length})`, icon: Shield }]
+                  : []),
               ];
 
           return (
@@ -361,6 +374,15 @@ export const TournamentDetail: React.FC<TournamentDetailProps> = ({
             matches={matchesList}
             registrations={registrationsList}
             tournamentName={tournament.name}
+          />
+        )}
+
+        {/* TAB BRACKET: PLAYOFFS & PHASE FINALE */}
+        {activeTab === 'bracket' && (
+          <TournamentBracket
+            matches={knockoutMatches}
+            isAdmin={user?.role === 'admin'}
+            onSelectMatchForScore={(m) => setScoreModalMatch(m)}
           />
         )}
 
@@ -400,10 +422,8 @@ export const TournamentDetail: React.FC<TournamentDetailProps> = ({
                     <span className="text-white font-semibold">
                       {tournament.format === 'groups_playoffs'
                         ? 'Poules + Finales'
-                        : tournament.format === 'championship'
-                        ? 'Championnat'
-                        : tournament.format === 'aller_retour'
-                        ? 'Aller-Retour'
+                        : tournament.format === 'ucl' || tournament.format === 'championship' || tournament.format === 'aller_retour'
+                        ? 'UEFA Champions League'
                         : 'Élimination Directe'}
                     </span>
                   </div>
