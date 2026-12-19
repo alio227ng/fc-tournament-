@@ -207,7 +207,17 @@ export const LeagueStandingsTable: React.FC<LeagueStandingsTableProps> = ({
       if (b.points !== a.points) return b.points - a.points;
       if (b.goalDiff !== a.goalDiff) return b.goalDiff - a.goalDiff;
       if (b.goalsFor !== a.goalsFor) return b.goalsFor - a.goalsFor;
-      if (b.won !== a.won) return b.won - a.won;
+      const directMatch = completedMatches.find(
+        (m) =>
+          ((m.player1Gamertag === a.gamertag && m.player2Gamertag === b.gamertag) ||
+            (m.player1Gamertag === b.gamertag && m.player2Gamertag === a.gamertag))
+      );
+      if (directMatch && directMatch.player1Score !== null && directMatch.player2Score !== null) {
+        const aHome = directMatch.player1Gamertag === a.gamertag;
+        const aScore = aHome ? directMatch.player1Score : directMatch.player2Score;
+        const bScore = aHome ? directMatch.player2Score : directMatch.player1Score;
+        if (aScore !== bScore) return bScore - aScore;
+      }
       return a.gamertag.localeCompare(b.gamertag);
     });
 
@@ -303,7 +313,7 @@ export const LeagueStandingsTable: React.FC<LeagueStandingsTableProps> = ({
               </span>
             </h2>
             <p className="text-xs text-slate-400 mt-1">
-              Victoire = 3 pts · Nul = 1 pt · Défaite = 0 pt. Départage par différence de buts (DB) puis buts marqués (BM).
+              Victoire = 3 pts · Nul = 1 pt · Défaite = 0 pt. Départage : points, différence de buts, buts pour, puis confrontation directe.
             </p>
           </div>
 
@@ -356,9 +366,9 @@ export const LeagueStandingsTable: React.FC<LeagueStandingsTableProps> = ({
                 <th className="py-3.5 px-2.5 text-center w-12 text-[#00ff66]" title="Victoires">V</th>
                 <th className="py-3.5 px-2.5 text-center w-12 text-slate-300" title="Nuls">N</th>
                 <th className="py-3.5 px-2.5 text-center w-12 text-rose-400" title="Défaites">D</th>
-                <th className="py-3.5 px-2.5 text-center w-12" title="Buts marqués">BM</th>
-                <th className="py-3.5 px-2.5 text-center w-12" title="Buts encaissés">BE</th>
-                <th className="py-3.5 px-2.5 text-center w-14 font-semibold" title="Différence de buts">DB</th>
+                <th className="py-3.5 px-2.5 text-center w-12" title="Buts pour">BP</th>
+                <th className="py-3.5 px-2.5 text-center w-12" title="Buts contre">BC</th>
+                <th className="py-3.5 px-2.5 text-center w-14 font-semibold" title="Différence de buts">Diff</th>
                 <th className="py-3.5 px-3 text-center font-bold text-white bg-[#151c2b] w-16" title="Points">PTS</th>
                 <th className="py-3.5 px-4 text-center w-32 hidden lg:table-cell">5 Derniers</th>
               </tr>

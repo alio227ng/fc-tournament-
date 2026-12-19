@@ -16,6 +16,7 @@ export const ScoreModal: React.FC<ScoreModalProps> = ({ match, token, adminToken
 
   const [score1, setScore1] = useState<string>(match.player1Score !== null ? String(match.player1Score) : '0');
   const [score2, setScore2] = useState<string>(match.player2Score !== null ? String(match.player2Score) : '0');
+  const [penaltyWinnerId, setPenaltyWinnerId] = useState<string>('');
   const [refereeNote, setRefereeNote] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -30,7 +31,7 @@ export const ScoreModal: React.FC<ScoreModalProps> = ({ match, token, adminToken
     const isKnockoutStage = ['playoffs', 'barrage', 'round_16', 'quarter_final', 'semi_final', 'final'].includes(
       match.stage || ''
     );
-    if (isKnockoutStage && s1 === s2) {
+    if (isKnockoutStage && s1 === s2 && match.leg !== 1 && match.leg !== 2) {
       setError(
         'Les rencontres à élimination directe (Playoffs et Phase Finale) ne peuvent pas se terminer par un match nul. Indiquez le score final ou après tirs au but.'
       );
@@ -62,6 +63,7 @@ export const ScoreModal: React.FC<ScoreModalProps> = ({ match, token, adminToken
         ? localStorage.getItem('fc_admin_token') || sessionStorage.getItem('fc_admin_token')
         : null);
 
+    let serverUpdated = false;
     try {
       const res = await fetch(`/api/admin/matches/${match.id}/score`, {
         method: 'PUT',
@@ -74,6 +76,7 @@ export const ScoreModal: React.FC<ScoreModalProps> = ({ match, token, adminToken
           score1,
           score2,
           note: refereeNote.trim() || undefined,
+          penaltyWinnerId: match.leg === 2 ? penaltyWinnerId : undefined,
         }),
       });
 
@@ -81,6 +84,7 @@ export const ScoreModal: React.FC<ScoreModalProps> = ({ match, token, adminToken
         const data = await res.json();
         if (data.match) {
           updatedMatch = data.match;
+          serverUpdated = true;
         }
       } else {
         const data = await res.json().catch(() => ({}));
@@ -97,6 +101,31 @@ export const ScoreModal: React.FC<ScoreModalProps> = ({ match, token, adminToken
     try {
       // Save locally to dataStore
       const allM = getStoredMatches();
+      if (!serverUpdated && match.leg === 2 && match.aggregateMatchId) {
+        const leg1 = allM.find((m) => m.id === match.aggregateMatchId);
+        if (!leg1 || leg1.status !== 'completed' || leg1.player1Score === null || leg1.player2Score === null) {
+          setError('Le score du match aller doit être validé avant le match retour.');
+          setLoading(false);
+          return;
+        }
+
+        const totals = new Map<string, number>();
+        totals.set(leg1.player1Id || '', leg1.player1Score);
+        totals.set(leg1.player2Id || '', leg1.player2Score);
+        totals.set(match.player1Id || '', (totals.get(match.player1Id || '') || 0) + s1);
+        totals.set(match.player2Id || '', (totals.get(match.player2Id || '') || 0) + s2);
+        const total1 = totals.get(match.player1Id || '') || 0;
+        const total2 = totals.get(match.player2Id || '') || 0;
+        if (total1 === total2 && !penaltyWinnerId) {
+          setError('Le score cumulé est égal : sélectionnez le vainqueur après tirs au but.');
+          setLoading(false);
+          return;
+        }
+        updatedMatch = {
+          ...updatedMatch,
+          winnerId: total1 === total2 ? penaltyWinnerId : total1 > total2 ? match.player1Id : match.player2Id,
+        };
+      }
       const updatedAll = allM.map((m) => (m.id === match.id ? updatedMatch : m));
       saveStoredMatches(updatedAll);
     } catch (e) {
@@ -176,6 +205,23 @@ export const ScoreModal: React.FC<ScoreModalProps> = ({ match, token, adminToken
               />
             </div>
           </div>
+
+          {match.leg === 2 && (
+            <div>
+              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                Vainqueur si égalité au score cumulé (tirs au but)
+              </label>
+              <select
+                value={penaltyWinnerId}
+                onChange={(e) => setPenaltyWinnerId(e.target.value)}
+                className="w-full px-3.5 py-2 text-xs rounded-xl bg-[#141b27] border border-[#202b3d] text-white focus:border-[#00ff66] focus:outline-none"
+              >
+                <option value="">À déterminer si nécessaire</option>
+                <option value={match.player1Id || ''}>{match.player1Gamertag}</option>
+                <option value={match.player2Id || ''}>{match.player2Gamertag}</option>
+              </select>
+            </div>
+          )}
 
           {/* Note de l'organisateur */}
           <div>

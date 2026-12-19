@@ -33,8 +33,8 @@ export const Register: React.FC<RegisterProps> = ({ onNavigate }) => {
       return;
     }
 
-    if (!trimmedCity || trimmedCity.length < 2) {
-      setError('Veuillez renseigner votre ville de résidence (au moins 2 caractères).');
+    if (!trimmedCity) {
+      setError('Veuillez renseigner votre ville de résidence.');
       return;
     }
 
