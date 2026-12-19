@@ -65,6 +65,10 @@ ALTER TABLE public.tournaments ADD COLUMN IF NOT EXISTS rules TEXT;
 ALTER TABLE public.tournaments ADD COLUMN IF NOT EXISTS banner_image TEXT;
 ALTER TABLE public.tournaments ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT NOW();
 ALTER TABLE public.tournaments ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
+ALTER TABLE public.tournaments ADD COLUMN IF NOT EXISTS league_rounds INT;
+ALTER TABLE public.tournaments ADD COLUMN IF NOT EXISTS knockout_mode TEXT DEFAULT 'single';
+ALTER TABLE public.tournaments ADD COLUMN IF NOT EXISTS qualified_participants INT;
+ALTER TABLE public.tournaments ADD COLUMN IF NOT EXISTS bracket_data JSONB;
 
 -- Index pour la table tournaments
 CREATE INDEX IF NOT EXISTS idx_tournaments_status ON public.tournaments(status);

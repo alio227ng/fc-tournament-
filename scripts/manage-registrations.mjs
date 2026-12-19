@@ -179,7 +179,6 @@ async function viewRegistration(identifier) {
   • Date de validation : ${reg.validatedAt ? new Date(reg.validatedAt).toLocaleString('fr-FR') : 'Non validé'}
   • Date de refus      : ${reg.rejectedAt ? new Date(reg.rejectedAt).toLocaleString('fr-FR') : 'N/A'}
   • Motif de refus     : ${reg.rejectionReason || 'Aucun'}
-  • Preuve de paiement : ${reg.paymentProof ? `Présente (${reg.paymentProofName || 'capture.png'})` : 'Absente'}
   • Invitation WhatsApp: ${reg.whatsappInviteStatus === 'sent' ? 'Envoyée par email' : 'Non envoyée'}
 ===============================================================
 `);
@@ -243,7 +242,7 @@ async function acceptRegistration(identifier) {
   console.log(`• La base de données et le site web ont été synchronisés immédiatement.\n`);
 }
 
-async function rejectRegistration(identifier, reason = 'Dossier ou paiement non conforme') {
+async function rejectRegistration(identifier, reason = 'Dossier non conforme') {
   if (!identifier) {
     console.error('Veuillez spécifier le numéro (ex: REG-2026-0001) ou l\'ID de l\'inscription à refuser.');
     process.exit(1);

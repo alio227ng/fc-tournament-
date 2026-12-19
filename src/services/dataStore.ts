@@ -7,7 +7,7 @@ import {
 } from '../data/initialData.ts';
 
 // Increment this version whenever code source defaults change to purge/refresh stale browser cache
-export const CURRENT_DATA_VERSION = '2026-12-17-ucl-v8';
+export const CURRENT_DATA_VERSION = '2026-12-18-ucl-v10';
 
 const KEY_DATA_VERSION = 'fc_data_version';
 const KEY_TOURNAMENTS = 'fc_store_tournaments';
@@ -26,33 +26,58 @@ export function ensureDataVersionSynced(): void {
     const savedVersion = localStorage.getItem(KEY_DATA_VERSION);
     if (savedVersion !== CURRENT_DATA_VERSION) {
       console.log(`[FC DataStore] Synchronisation nouvelle version du code (${savedVersion} -> ${CURRENT_DATA_VERSION})`);
-      localStorage.setItem(KEY_DATA_VERSION, CURRENT_DATA_VERSION);
 
-      // Initialize / Update tournaments with UCL format and zero entry fee
-      const freshTournaments = INITIAL_TOURNAMENTS.map(t => ({
-        ...t,
-        entryFeeMAD: 0
-      }));
-      localStorage.setItem(KEY_TOURNAMENTS, JSON.stringify(freshTournaments));
-      localStorage.removeItem('fc_store_payments');
+      // Initialize cache only when absent; preserve tournament and payment history.
+      if (!localStorage.getItem(KEY_TOURNAMENTS)) {
+        localStorage.setItem(KEY_TOURNAMENTS, JSON.stringify(INITIAL_TOURNAMENTS));
+      }
 
-      // Initialize / Update matches
-      localStorage.setItem(KEY_MATCHES, JSON.stringify(INITIAL_MATCHES));
+      if (!localStorage.getItem(KEY_MATCHES)) {
+        localStorage.setItem(KEY_MATCHES, JSON.stringify(INITIAL_MATCHES));
+      }
 
       // Preserve any locally added registrations while ensuring all official registrations exist
-      const existingRaw = localStorage.getItem(KEY_REGISTRATIONS) || localStorage.getItem('fc_local_registrations');
-      let localRegs: Registration[] = [];
-      if (existingRaw) {
+      const localRegsById = new Map<string, Registration>();
+      for (const key of ['fc_local_registrations', KEY_REGISTRATIONS]) {
+        const existingRaw = localStorage.getItem(key);
+        if (!existingRaw) continue;
         try {
-          localRegs = JSON.parse(existingRaw);
-        } catch {}
+          const parsed: Registration[] = JSON.parse(existingRaw);
+          if (!Array.isArray(parsed)) continue;
+          for (const reg of parsed) {
+            const previous = localRegsById.get(reg.id);
+            localRegsById.set(reg.id, previous ? {
+              ...previous,
+              ...reg,
+              tournamentName: reg.tournamentName ?? previous.tournamentName,
+              city: reg.city ?? previous.city,
+              userEmail: reg.userEmail ?? previous.userEmail,
+              phone: reg.phone ?? previous.phone,
+              teamSelected: reg.teamSelected ?? previous.teamSelected,
+              controllerPreference: reg.controllerPreference ?? previous.controllerPreference,
+              notes: reg.notes ?? previous.notes,
+              registrationNumber: reg.registrationNumber ?? previous.registrationNumber,
+              validatedAt: reg.validatedAt ?? previous.validatedAt,
+              rejectedAt: reg.rejectedAt ?? previous.rejectedAt,
+              rejectionReason: reg.rejectionReason ?? previous.rejectionReason,
+              reviewedBy: reg.reviewedBy ?? previous.reviewedBy,
+              seed: reg.seed ?? previous.seed,
+              whatsappInviteStatus: reg.whatsappInviteStatus ?? previous.whatsappInviteStatus,
+              whatsappInviteSentAt: reg.whatsappInviteSentAt ?? previous.whatsappInviteSentAt,
+              whatsappInviteError: reg.whatsappInviteError ?? previous.whatsappInviteError,
+              whatsappInviteAttempts: reg.whatsappInviteAttempts ?? previous.whatsappInviteAttempts,
+            } : reg);
+          }
+        } catch (err) {
+          console.warn(`[FC DataStore] Cache d’inscriptions invalide (${key}):`, err);
+        }
       }
 
       const mergedRegsMap = new Map<string, Registration>();
       for (const r of INITIAL_REGISTRATIONS) {
         mergedRegsMap.set(r.id, r);
       }
-      for (const r of localRegs) {
+      for (const r of localRegsById.values()) {
         // Also update tournament names if present
         if (r.tournamentName === 'Championnat' || r.tournamentId === 'tourn_spring_2026') {
           r.tournamentName = 'Championnat sur téléphone';
@@ -63,13 +88,12 @@ export function ensureDataVersionSynced(): void {
         ) {
           r.tournamentName = 'Championnat sur PC';
         }
-        if (!mergedRegsMap.has(r.id)) {
-          mergedRegsMap.set(r.id, r);
-        }
+        mergedRegsMap.set(r.id, r);
       }
       const mergedList = Array.from(mergedRegsMap.values());
       localStorage.setItem(KEY_REGISTRATIONS, JSON.stringify(mergedList));
       localStorage.setItem('fc_local_registrations', JSON.stringify(mergedList));
+      localStorage.setItem(KEY_DATA_VERSION, CURRENT_DATA_VERSION);
     }
   } catch (err) {
     console.warn('[FC DataStore] Erreur synchronisation cache:', err);

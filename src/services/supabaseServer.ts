@@ -282,6 +282,9 @@ export function mapTournamentToSupabaseRow(t: Tournament) {
     registration_deadline: t.registrationDeadline || null,
     max_participants: t.maxParticipants || 32,
     entry_fee_mad: t.entryFeeMAD || 0,
+    league_rounds: t.leagueRounds || null,
+    knockout_mode: t.knockoutMode || 'single',
+    qualified_participants: t.qualifiedParticipants || null,
     prize_pool: t.prizePool || null,
     status: t.status || 'open',
     rules: t.rules || null,
@@ -375,6 +378,7 @@ export async function updateRegistrationStatusInSupabase(
     if (updates.whatsappInviteSentAt !== undefined) patch.whatsapp_invite_sent_at = updates.whatsappInviteSentAt;
     if (updates.whatsappInviteError !== undefined) patch.whatsapp_invite_error = updates.whatsappInviteError;
     if (updates.whatsappInviteAttempts !== undefined) patch.whatsapp_invite_attempts = updates.whatsappInviteAttempts;
+    if (updates.city !== undefined) patch.city = updates.city ? updates.city.trim() : null;
 
     const { error } = await client.from('registrations').update(patch).eq('id', regId);
 

@@ -59,7 +59,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
       return;
     }
 
-    if (!city || city.trim().length < 2) {
+    if (!city.trim()) {
       setError('Veuillez renseigner votre ville de résidence.');
       return;
     }

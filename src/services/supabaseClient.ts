@@ -200,12 +200,21 @@ export async function updateRegistrationInSupabase(
     if (updates.reviewedBy !== undefined) patch.reviewed_by = updates.reviewedBy;
     if (updates.whatsappInviteStatus !== undefined) patch.whatsapp_invite_status = updates.whatsappInviteStatus;
     if (updates.whatsappInviteSentAt !== undefined) patch.whatsapp_invite_sent_at = updates.whatsappInviteSentAt;
+    if (updates.city !== undefined) patch.city = updates.city ? updates.city.trim() : null;
 
-    const { error } = await client.from('registrations').update(patch).eq('id', regId);
+    const { data, error } = await client
+      .from('registrations')
+      .update(patch)
+      .eq('id', regId)
+      .select('id')
+      .maybeSingle();
 
     if (error) {
       console.warn('[SUPABASE CLIENT] Erreur mise à jour statut:', error.message);
       return { success: false, error: error.message };
+    }
+    if (!data) {
+      return { success: false, error: 'Inscription introuvable ou mise à jour non autorisée.' };
     }
 
     return { success: true };

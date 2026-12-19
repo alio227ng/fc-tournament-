@@ -973,14 +973,10 @@ function loadDatabase(): DatabaseSchema {
     }
   });
 
-  // Migrate tournaments to UCL format and zero entry fee without touching existing participant/match data
+  // Migrate tournament formats without overwriting historical tournament fees.
   const uclArticle2 =
     'Article 2 – Système de confrontation (UEFA Champions League) : Phase de Championnat à classement unique où chaque joueur affronte plusieurs adversaires différents, suivie des Playoffs et de la phase à élimination directe (Huitièmes, Quarts, Demi-finales et Finale).';
   loaded.tournaments?.forEach((t) => {
-    if (t.entryFeeMAD !== 0) {
-      t.entryFeeMAD = 0;
-      needsSync = true;
-    }
     if (t.format === 'aller_retour' || t.format === 'championship') {
       t.format = 'ucl';
       needsSync = true;
@@ -1645,8 +1641,8 @@ const handleRegister = (req: Request, res: Response) => {
       return;
     }
 
-    if (!cityTrimmed || cityTrimmed.length < 2) {
-      res.status(400).json({ error: 'Veuillez renseigner votre ville de résidence (au moins 2 caractères).' });
+    if (!cityTrimmed) {
+      res.status(400).json({ error: 'Veuillez renseigner votre ville de résidence.' });
       return;
     }
 
@@ -1969,7 +1965,7 @@ app.get('/auth/me', handleMe);
       return;
     }
 
-    if (!cleanCity || cleanCity.length < 2) {
+    if (!cleanCity) {
       res.status(400).json({ error: 'Veuillez renseigner votre ville de résidence.' });
       return;
     }
@@ -2419,6 +2415,9 @@ app.get('/auth/me', handleMe);
       registrationDeadline,
       maxParticipants,
       entryFeeMAD,
+      leagueRounds,
+      knockoutMode,
+      qualifiedParticipants,
       prizePool,
       rules,
       bannerImage,
@@ -2426,6 +2425,11 @@ app.get('/auth/me', handleMe);
 
     if (!name || !startDate || !time) {
       res.status(400).json({ error: 'Le nom, la date et l’heure du tournoi sont obligatoires.' });
+      return;
+    }
+    const qualificationLimit = Number(qualifiedParticipants) || undefined;
+    if (qualificationLimit && ![2, 3, 4, 6, 12, 24].includes(qualificationLimit)) {
+      res.status(400).json({ error: 'Le nombre de qualifiés doit être automatique, 2, 3, 4, 6, 12 ou 24.' });
       return;
     }
 
@@ -2451,6 +2455,9 @@ app.get('/auth/me', handleMe);
       registrationDeadline: registrationDeadline || `${startDate}T${time}:00.000Z`,
       maxParticipants: parseInt(maxParticipants, 10) || 32,
       entryFeeMAD: 0,
+      leagueRounds: Math.max(1, Math.min(12, parseInt(leagueRounds, 10) || 8)),
+      knockoutMode: knockoutMode === 'two_leg' ? 'two_leg' : 'single',
+      qualifiedParticipants: qualificationLimit,
       prizePool: (prizePool || 'Trophée + Médailles').trim(),
       status: 'open',
       rules: (rules || 'Règlement officiel EA FC Tournament').trim(),
@@ -2473,9 +2480,26 @@ app.get('/auth/me', handleMe);
     }
 
     const body = req.body;
+    const hasQualificationSetting = Object.prototype.hasOwnProperty.call(body, 'qualifiedParticipants');
+    const qualificationLimit = body.qualifiedParticipants === '' || body.qualifiedParticipants == null
+      ? undefined
+      : Number(body.qualifiedParticipants) || undefined;
+    if (qualificationLimit && ![2, 3, 4, 6, 12, 24].includes(qualificationLimit)) {
+      res.status(400).json({ error: 'Le nombre de qualifiés doit être automatique, 2, 3, 4, 6, 12 ou 24.' });
+      return;
+    }
+    const updatedBody = {
+      ...body,
+      entryFeeMAD: db.tournaments[tIndex].entryFeeMAD,
+      leagueRounds: body.leagueRounds ? Math.max(1, Math.min(12, parseInt(body.leagueRounds, 10) || 8)) : db.tournaments[tIndex].leagueRounds,
+      knockoutMode: body.knockoutMode === 'two_leg' ? 'two_leg' : 'single',
+      qualifiedParticipants: hasQualificationSetting
+        ? qualificationLimit
+        : db.tournaments[tIndex].qualifiedParticipants,
+    };
     db.tournaments[tIndex] = {
       ...db.tournaments[tIndex],
-      ...body,
+      ...updatedBody,
       id: db.tournaments[tIndex].id, // preserve id
     };
     saveDatabase(db);
@@ -2856,6 +2880,42 @@ app.get('/auth/me', handleMe);
       emailSent: emailNotificationResult.sent,
       message,
     });
+  });
+
+  // Update city for an existing registration (admin-only)
+  app.put('/api/admin/registrations/:id/city', requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
+    const city = String(req.body?.city || '').trim();
+    if (city.length < 2) {
+      res.status(400).json({ error: 'La ville doit contenir au moins 2 caractères.' });
+      return;
+    }
+
+    const regIndex = db.registrations.findIndex((r) =>
+      r.id === req.params.id ||
+      r.registrationNumber?.toLowerCase() === String(req.params.id).toLowerCase()
+    );
+    if (regIndex === -1) {
+      res.status(404).json({ error: 'Inscription introuvable.' });
+      return;
+    }
+
+    const registration = db.registrations[regIndex];
+    registration.city = city;
+    const user = db.users.find((candidate) =>
+      candidate.id === registration.userId ||
+      (!!registration.userEmail && candidate.email.toLowerCase() === registration.userEmail.toLowerCase())
+    );
+    if (user) user.city = city;
+    if (isSupabaseConfigured()) {
+      const updateResult = await updateRegistrationStatusInSupabase(registration.id, { city });
+      if (!updateResult.success) {
+        res.status(500).json({ error: `Échec de la mise à jour de la ville dans Supabase (${updateResult.error}).` });
+        return;
+      }
+    }
+
+    saveDatabase(db);
+    res.json({ success: true, registration, message: 'Ville mise à jour avec succès.' });
   });
 
   // Dedicated AI Studio Action endpoint (one-click accept/reject from AI Studio)
@@ -3371,12 +3431,22 @@ app.get('/auth/me', handleMe);
         goalDiff: row.goalsFor - row.goalsAgainst,
       }))
       .sort(
-        (a, b) =>
-          b.points - a.points ||
-          b.goalDiff - a.goalDiff ||
-          b.goalsFor - a.goalsFor ||
-          b.won - a.won ||
-          a.gamertag.localeCompare(b.gamertag)
+        (a, b) => {
+          if (b.points !== a.points) return b.points - a.points;
+          if (b.goalDiff !== a.goalDiff) return b.goalDiff - a.goalDiff;
+          if (b.goalsFor !== a.goalsFor) return b.goalsFor - a.goalsFor;
+          const direct = leagueMatches.find((m) =>
+            m.tournamentId === tournamentId &&
+            ((m.player1Id === a.userId && m.player2Id === b.userId) ||
+              (m.player1Id === b.userId && m.player2Id === a.userId))
+          );
+          if (direct && direct.player1Score !== null && direct.player2Score !== null) {
+            const aScore = direct.player1Id === a.userId ? direct.player1Score : direct.player2Score;
+            const bScore = direct.player1Id === b.userId ? direct.player1Score : direct.player2Score;
+            if (aScore !== bScore) return bScore - aScore;
+          }
+          return a.gamertag.localeCompare(b.gamertag);
+        }
       );
 
     return sorted.map((row, idx) => ({ ...row, position: idx + 1 }));
@@ -3867,6 +3937,176 @@ app.get('/auth/me', handleMe);
     return matches;
   }
 
+  function applyTwoLegFormat(tournament: Tournament, matches: Match[]): Match[] {
+    if (tournament.knockoutMode !== 'two_leg') return matches;
+
+    const expanded: Match[] = [];
+    for (const match of matches) {
+      const leg1Id = `${match.id}_aller`;
+      const leg2Id = `${match.id}_retour`;
+      const leg1: Match = {
+        ...match,
+        id: leg1Id,
+        stageName: `${match.stageName} · Aller`,
+        leg: 1,
+        aggregateMatchId: leg2Id,
+        nextMatchId: leg2Id,
+      };
+      const leg2: Match = {
+        ...match,
+        id: leg2Id,
+        stageName: `${match.stageName} · Retour`,
+        player1Id: match.player2Id,
+        player1Gamertag: match.player2Gamertag,
+        player2Id: match.player1Id,
+        player2Gamertag: match.player1Gamertag,
+        leg: 2,
+        aggregateMatchId: leg1Id,
+        nextMatchId: match.nextMatchId ? `${match.nextMatchId}_aller` : null,
+        nextMatchSlot: match.nextMatchSlot,
+        scheduledDate: (() => {
+          const date = new Date(`${match.scheduledDate}T00:00:00`);
+          date.setDate(date.getDate() + 7);
+          return date.toISOString().slice(0, 10);
+        })(),
+      };
+      expanded.push(leg1, leg2);
+    }
+    return expanded;
+  }
+
+  function buildFlexibleKnockoutMatches(
+    tournament: Tournament,
+    standings: LeagueStandingRow[],
+    adminName: string
+  ): Match[] {
+    if (standings.length < 2) return [];
+
+    type BracketNode =
+      | { kind: 'player'; player: LeagueStandingRow }
+      | { kind: 'match'; id: string; stageName: string };
+
+    const bracketSize = 2 ** Math.ceil(Math.log2(standings.length));
+    const roundCount = Math.log2(bracketSize);
+    let seeds = [1, 2];
+    for (let size = 4; size <= bracketSize; size *= 2) {
+      seeds = seeds.flatMap((seed) => [seed, size + 1 - seed]);
+    }
+
+    const slots = seeds.map((seed) => standings[seed - 1] || null);
+    const baseDate = new Date(tournament.startDate || new Date().toISOString().slice(0, 10));
+    const stageNumbers = new Map<string, number>();
+    const generated: Match[] = [];
+
+    const stageForRound = (level: number): { stage: Match['stage']; label: string } => {
+      if (level === roundCount - 1) return { stage: 'final', label: 'Grande Finale' };
+      if (roundCount === 5) {
+        const stages = [
+          { stage: 'playoffs', label: 'Playoffs · Barrages' },
+          { stage: 'round_16', label: 'Huitièmes de finale' },
+          { stage: 'quarter_final', label: 'Quarts de finale' },
+          { stage: 'semi_final', label: 'Demi-finales' },
+        ] as const;
+        return stages[level];
+      }
+      if (roundCount === 4) {
+        const firstStage: { stage: Match['stage']; label: string } = standings.length >= 16
+          ? { stage: 'round_16', label: 'Huitièmes de finale' }
+          : { stage: 'playoffs', label: 'Playoffs · Barrages' };
+        const stages = [
+          firstStage,
+          { stage: 'quarter_final', label: 'Quarts de finale' },
+          { stage: 'semi_final', label: 'Demi-finales' },
+        ] as const;
+        return stages[level];
+      }
+      if (roundCount === 3) {
+        const firstStage: { stage: Match['stage']; label: string } = standings.length >= 8
+          ? { stage: 'quarter_final', label: 'Quarts de finale' }
+          : { stage: 'playoffs', label: 'Playoffs · Barrages' };
+        const stages = [firstStage, { stage: 'semi_final', label: 'Demi-finales' }] as const;
+        return stages[level];
+      }
+      if (roundCount === 2) {
+        return standings.length === 4
+          ? { stage: 'semi_final', label: 'Demi-finales' }
+          : { stage: 'playoffs', label: 'Playoffs · Barrages' };
+      }
+      return { stage: 'final', label: 'Grande Finale' };
+    };
+
+    const buildNode = (start: number, width: number): BracketNode | null => {
+      if (width === 1) {
+        const player = slots[start];
+        return player ? { kind: 'player', player } : null;
+      }
+
+      const childWidth = width / 2;
+      const left = buildNode(start, childWidth);
+      const right = buildNode(start + childWidth, childWidth);
+      if (!left) return right;
+      if (!right) return left;
+
+      const level = roundCount - Math.log2(width);
+      const { stage, label } = stageForRound(level);
+      const stageNumber = (stageNumbers.get(stage) || 0) + 1;
+      stageNumbers.set(stage, stageNumber);
+      const id = `match_${tournament.id}_${stage}_${stageNumber}`;
+      const stageName = stage === 'final' ? label : `${label} ${stageNumber}`;
+      const matchDate = new Date(baseDate);
+      matchDate.setDate(baseDate.getDate() + level * 7);
+
+      const match: Match = {
+        id,
+        tournamentId: tournament.id,
+        stage,
+        stageName,
+        round: level + 1,
+        matchNumber: stageNumber,
+        nextMatchId: null,
+        player1Id: left.kind === 'player' ? left.player.userId : null,
+        player1Gamertag: left.kind === 'player' ? left.player.gamertag : `Vainqueur ${left.stageName}`,
+        player1Score: null,
+        player2Id: right.kind === 'player' ? right.player.userId : null,
+        player2Gamertag: right.kind === 'player' ? right.player.gamertag : `Vainqueur ${right.stageName}`,
+        player2Score: null,
+        status: 'scheduled',
+        winnerId: null,
+        scheduledDate: matchDate.toISOString().slice(0, 10),
+        scheduledTime: tournament.time || '15:00',
+        validatedByAdmin: false,
+        auditLog: [
+          {
+            timestamp: new Date().toISOString(),
+            adminName,
+            action: 'UCL_KNOCKOUT_GENERATION',
+            note: `${stageName} généré à partir du classement de la phase de Ligue.`,
+          },
+        ],
+      };
+      generated.push(match);
+
+      if (left.kind === 'match') {
+        const child = generated.find((candidate) => candidate.id === left.id);
+        if (child) {
+          child.nextMatchId = id;
+          child.nextMatchSlot = 1;
+        }
+      }
+      if (right.kind === 'match') {
+        const child = generated.find((candidate) => candidate.id === right.id);
+        if (child) {
+          child.nextMatchId = id;
+          child.nextMatchSlot = 2;
+        }
+      }
+      return { kind: 'match', id, stageName };
+    };
+
+    buildNode(0, bracketSize);
+    return generated;
+  }
+
   // Generate Bracket / League Phase Schedule for tournament (from confirmed registrations)
   app.post('/api/admin/tournaments/:id/generate-bracket', requireAdmin, (req: AuthenticatedRequest, res: Response) => {
     const tournament = db.tournaments.find((t) => t.id === req.params.id);
@@ -3897,11 +4137,12 @@ app.get('/auth/me', handleMe);
     const dateStr = tournament.startDate;
 
     if (isLeague) {
-      // Shuffle players for fair UEFA League Phase draw
+      // Tirage équilibré en cercle: chaque paire est programmée au plus une fois.
       const players = [...confirmedRegs].sort(() => 0.5 - Math.random());
       const isOdd = players.length % 2 !== 0;
       const numPlayers = isOdd ? players.length + 1 : players.length;
-      const maxRounds = Math.min(8, numPlayers - 1);
+      const configuredRounds = parseInt(String(tournament.leagueRounds || req.body?.leagueRounds || 8), 10);
+      const maxRounds = Math.max(1, Math.min(configuredRounds || 8, numPlayers - 1));
       const matchesPerRound = Math.floor(numPlayers / 2);
 
       let indices = Array.from({ length: numPlayers }, (_, i) => i);
@@ -4176,7 +4417,13 @@ app.get('/auth/me', handleMe);
     const knockoutStages = new Set(['playoffs', 'round_16', 'quarter_final', 'semi_final', 'final', 'third_place']);
     db.matches = db.matches.filter((m) => m.tournamentId !== tournament.id || !knockoutStages.has(m.stage));
 
-    const knockoutMatches = buildUclKnockoutMatches(tournament, standings, req.user?.gamertag || 'Admin_FC');
+    const qualifiers = tournament.qualifiedParticipants
+      ? standings.slice(0, tournament.qualifiedParticipants)
+      : standings;
+    const knockoutMatches = applyTwoLegFormat(
+      tournament,
+      buildFlexibleKnockoutMatches(tournament, qualifiers, req.user?.gamertag || 'Admin_FC')
+    );
     db.matches.push(...knockoutMatches);
     tournament.status = 'ongoing';
     saveDatabase(db);
@@ -4190,7 +4437,7 @@ app.get('/auth/me', handleMe);
 
   // Enter / Validate match score (Server-verified admin validation with audit log & UCL automation)
   app.put('/api/admin/matches/:id/score', requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
-    const { score1, score2, note } = req.body;
+    const { score1, score2, note, penaltyWinnerId } = req.body;
     const matchIndex = db.matches.findIndex((m) => m.id === req.params.id);
 
     if (matchIndex === -1) {
@@ -4217,14 +4464,45 @@ app.get('/auth/me', handleMe);
       (match.stageName && match.stageName.toLowerCase().includes('finale')) ||
       (match.stageName && match.stageName.toLowerCase().includes('barrage'));
 
-    if (isKnockout && s1 === s2) {
+    if (isKnockout && s1 === s2 && match.leg !== 1 && match.leg !== 2) {
       res.status(400).json({ error: 'En phase éliminatoire directe ou Playoffs, un match ne peut se terminer sur un score nul (veuillez inclure les tirs au but).' });
       return;
     }
 
-    const winnerId = s1 > s2 ? match.player1Id : s2 > s1 ? match.player2Id : null;
-    const winnerGamertag = s1 > s2 ? match.player1Gamertag : s2 > s1 ? match.player2Gamertag : null;
-    const isDraw = s1 === s2;
+    let winnerId = s1 > s2 ? match.player1Id : s2 > s1 ? match.player2Id : null;
+    let winnerGamertag = s1 > s2 ? match.player1Gamertag : s2 > s1 ? match.player2Gamertag : null;
+    let isDraw = s1 === s2;
+
+    if (match.leg === 2 && match.aggregateMatchId) {
+      const leg1 = db.matches.find((m) => m.id === match.aggregateMatchId);
+      if (!leg1 || leg1.status !== 'completed' || leg1.player1Score === null || leg1.player2Score === null) {
+        res.status(400).json({ error: 'Le score du match aller doit être validé avant le match retour.' });
+        return;
+      }
+
+      const aggregate = new Map<string, number>();
+      aggregate.set(leg1.player1Id || '', leg1.player1Score);
+      aggregate.set(leg1.player2Id || '', leg1.player2Score);
+      aggregate.set(match.player1Id || '', (aggregate.get(match.player1Id || '') || 0) + s1);
+      aggregate.set(match.player2Id || '', (aggregate.get(match.player2Id || '') || 0) + s2);
+
+      const aggregate1 = aggregate.get(match.player1Id || '') || 0;
+      const aggregate2 = aggregate.get(match.player2Id || '') || 0;
+      winnerId = aggregate1 > aggregate2 ? match.player1Id : aggregate2 > aggregate1 ? match.player2Id : null;
+      winnerGamertag = aggregate1 > aggregate2 ? match.player1Gamertag : aggregate2 > aggregate1 ? match.player2Gamertag : null;
+      isDraw = aggregate1 === aggregate2;
+
+      if (isDraw) {
+        const selectedWinner = String(penaltyWinnerId || '');
+        if (selectedWinner !== match.player1Id && selectedWinner !== match.player2Id) {
+          res.status(400).json({ error: 'Le score cumulé est égal : sélectionnez le vainqueur après tirs au but.' });
+          return;
+        }
+        winnerId = selectedWinner;
+        winnerGamertag = selectedWinner === match.player1Id ? match.player1Gamertag : match.player2Gamertag;
+        isDraw = false;
+      }
+    }
 
     match.player1Score = s1;
     match.player2Score = s2;
@@ -4245,7 +4523,7 @@ app.get('/auth/me', handleMe);
     match.auditLog.push(auditEntry);
 
     // Propagate winner to next match if configured
-    if (match.nextMatchId && winnerId && winnerGamertag) {
+    if (match.leg !== 1 && match.nextMatchId && winnerId && winnerGamertag) {
       const nextMatch = db.matches.find((m) => m.id === match.nextMatchId);
       if (nextMatch) {
         if (match.nextMatchSlot === 1) {
@@ -4277,10 +4555,15 @@ app.get('/auth/me', handleMe);
       if (allLeagueCompleted && !hasKnockoutsAlready) {
         const standings = computeTournamentLeagueStandings(tournament.id);
         if (standings.length >= 2) {
-          const knockoutMatches = buildUclKnockoutMatches(
+          const knockoutMatches = applyTwoLegFormat(
             tournament,
-            standings,
-            req.user?.gamertag || 'Admin_Staff'
+            buildFlexibleKnockoutMatches(
+              tournament,
+              tournament.qualifiedParticipants
+                ? standings.slice(0, tournament.qualifiedParticipants)
+                : standings,
+              req.user?.gamertag || 'Admin_Staff'
+            )
           );
           if (knockoutMatches.length > 0) {
             db.matches.push(...knockoutMatches);

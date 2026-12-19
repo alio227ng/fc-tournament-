@@ -94,6 +94,7 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
   const [registrationsSearch, setRegistrationsSearch] = useState<string>('');
   const [tournamentsStats, setTournamentsStats] = useState<TournamentsStatsItem[]>([]);
   const [selectedRegistrationForDetail, setSelectedRegistrationForDetail] = useState<Registration | null>(null);
+  const [editingRegistrationCity, setEditingRegistrationCity] = useState('');
   const [exportingCsv, setExportingCsv] = useState<boolean>(false);
 
   // Notifications state
@@ -126,6 +127,9 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
   const [newTournTime, setNewTournTime] = useState<string>('15:00');
   const [newTournMax, setNewTournMax] = useState<number>(32);
   const [newTournFormat, setNewTournFormat] = useState<'ucl' | 'single_elimination' | 'groups_playoffs'>('ucl');
+  const [newTournLeagueRounds, setNewTournLeagueRounds] = useState<number>(8);
+  const [newTournKnockoutMode, setNewTournKnockoutMode] = useState<'single' | 'two_leg'>('single');
+  const [newTournQualifiedParticipants, setNewTournQualifiedParticipants] = useState<number | ''>('');
   const [newTournPrize, setNewTournPrize] = useState<string>('2 000 MAD + Trophée');
   const [newTournLocation, setNewTournLocation] = useState<string>('Cyber Arena Al Qods');
   const [newTournRules, setNewTournRules] = useState<string>(
@@ -715,13 +719,11 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
 
       if (!serverOk) {
         const local = getLocalRegistrations();
-        const mergedInitial = [...INITIAL_REGISTRATIONS];
+        const mergedInitial = new Map(INITIAL_REGISTRATIONS.map((registration) => [registration.id, registration]));
         for (const loc of local) {
-          if (!mergedInitial.some((r) => r.id === loc.id)) {
-            mergedInitial.unshift(loc);
-          }
+          mergedInitial.set(loc.id, loc);
         }
-        serverRegs = mergedInitial;
+        serverRegs = Array.from(mergedInitial.values());
       }
 
       // Fetch from Supabase Cloud directly
@@ -737,7 +739,22 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
           mergedMap.set(r.id, r);
         } else {
           const cur = mergedMap.get(r.id)!;
-          mergedMap.set(r.id, { ...cur, ...r });
+          mergedMap.set(r.id, {
+            ...cur,
+            ...r,
+            tournamentName: r.tournamentName || cur.tournamentName,
+            city: r.city || cur.city,
+            userEmail: r.userEmail || cur.userEmail,
+            phone: r.phone || cur.phone,
+            teamSelected: r.teamSelected || cur.teamSelected,
+            controllerPreference: r.controllerPreference || cur.controllerPreference,
+            notes: r.notes || cur.notes,
+            registrationNumber: r.registrationNumber || cur.registrationNumber,
+            validatedAt: r.validatedAt || cur.validatedAt,
+            rejectedAt: r.rejectedAt || cur.rejectedAt,
+            rejectionReason: r.rejectionReason || cur.rejectionReason,
+            reviewedBy: r.reviewedBy || cur.reviewedBy,
+          });
         }
       }
 
@@ -1041,6 +1058,9 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
           maxParticipants: newTournMax,
           format: newTournFormat,
           entryFeeMAD: 0,
+          leagueRounds: newTournLeagueRounds,
+          knockoutMode: newTournKnockoutMode,
+          qualifiedParticipants: newTournQualifiedParticipants || undefined,
           prizePool: newTournPrize,
           location: newTournLocation,
           rules: newTournRules,
@@ -1123,6 +1143,47 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
       }
     } catch {
       setMessage({ type: 'error', text: 'Erreur lors du changement de statut.' });
+    }
+  };
+
+  const handleUpdateRegistrationCity = async (regId: string) => {
+    const city = editingRegistrationCity.trim();
+    if (city.length < 2) {
+      setMessage({ type: 'error', text: 'La ville doit contenir au moins 2 caractères.' });
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/admin/registrations/${regId}/city`, {
+        method: 'PUT',
+        headers: getAdminHeaders(),
+        body: JSON.stringify({ city }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setSelectedRegistrationForDetail((prev) => (prev ? { ...prev, city } : null));
+        setAllRegistrations((prev) => prev.map((reg) => (reg.id === regId ? { ...reg, city } : reg)));
+        setEditingRegistrationCity('');
+        setMessage({ type: 'success', text: data.message || 'Ville mise à jour avec succès.' });
+        return;
+      }
+
+      const data = await res.json().catch(() => ({}));
+      const cloudUpdate = await updateRegistrationInSupabase(regId, { city });
+      if (!cloudUpdate.success) {
+        setMessage({
+          type: 'error',
+          text: data.error || cloudUpdate.error || 'Erreur lors de la mise à jour de la ville.',
+        });
+        return;
+      }
+
+      setSelectedRegistrationForDetail((prev) => (prev ? { ...prev, city } : null));
+      setAllRegistrations((prev) => prev.map((reg) => (reg.id === regId ? { ...reg, city } : reg)));
+      setEditingRegistrationCity('');
+      setMessage({ type: 'success', text: 'Ville enregistrée dans Supabase.' });
+    } catch {
+      setMessage({ type: 'error', text: 'Erreur réseau lors de la mise à jour de la ville.' });
     }
   };
 
@@ -2175,7 +2236,10 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
 
                             {/* Bouton Fiche Détail */}
                             <button
-                              onClick={() => setSelectedRegistrationForDetail(reg)}
+                              onClick={() => {
+                                setSelectedRegistrationForDetail(reg);
+                                setEditingRegistrationCity(reg.city || '');
+                              }}
                               className="p-1.5 rounded-lg bg-[#151f2d] text-slate-300 hover:text-white hover:bg-[#1d2b3f] transition-colors"
                               title="Consulter la fiche complète du joueur"
                             >
@@ -2852,10 +2916,23 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
 
                   <div className="p-3.5 rounded-xl bg-[#0e131d] border border-[#1b2333] space-y-1 col-span-2">
                     <span className="text-[10px] font-mono text-slate-500 uppercase block">Ville de résidence</span>
-                    <span className="font-semibold text-white flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-[#00ff66]" />
-                      <span>{selectedRegistrationForDetail.city || 'Non renseignée'}</span>
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <MapPin className="w-3.5 h-3.5 text-[#00ff66] shrink-0" />
+                      <input
+                        type="text"
+                        value={editingRegistrationCity}
+                        onChange={(e) => setEditingRegistrationCity(e.target.value)}
+                        placeholder="Ville"
+                        className="min-w-0 flex-1 px-3 py-2 rounded-lg bg-[#101520] border border-[#1e2738] text-white text-xs focus:outline-none focus:border-[#00ff66]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleUpdateRegistrationCity(selectedRegistrationForDetail.id)}
+                        className="px-3 py-2 rounded-lg bg-[#00ff66] text-black text-xs font-bold"
+                      >
+                        Enregistrer
+                      </button>
+                    </div>
                   </div>
 
                   {/* Suivi Invitation Officielle WhatsApp */}
@@ -3088,6 +3165,46 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
                   </div>
                 </div>
 
+                {newTournFormat === 'ucl' && (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-slate-300 font-medium mb-1">Journées de phase de Ligue</label>
+                      <input
+                        type="number"
+                        min="1"
+                        max="12"
+                        value={newTournLeagueRounds}
+                        onChange={(e) => setNewTournLeagueRounds(parseInt(e.target.value, 10) || 8)}
+                        className="w-full px-3.5 py-2 rounded-xl bg-[#101520] border border-[#1e2738] text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-slate-300 font-medium mb-1">Phase éliminatoire</label>
+                      <select
+                        value={newTournKnockoutMode}
+                        onChange={(e) => setNewTournKnockoutMode(e.target.value as 'single' | 'two_leg')}
+                        className="w-full px-3.5 py-2 rounded-xl bg-[#101520] border border-[#1e2738] text-white"
+                      >
+                        <option value="single">Match unique</option>
+                        <option value="two_leg">Aller-retour</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-slate-300 font-medium mb-1">Qualifiés en phase finale</label>
+                      <select
+                        value={newTournQualifiedParticipants}
+                        onChange={(e) => setNewTournQualifiedParticipants(e.target.value ? Number(e.target.value) : '')}
+                        className="w-full px-3.5 py-2 rounded-xl bg-[#101520] border border-[#1e2738] text-white"
+                      >
+                        <option value="">Automatique selon les participants</option>
+                        {[2, 3, 4, 6, 12, 24].map((count) => (
+                          <option key={count} value={count}>Top {count}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                )}
+
                 <div>
                   <label className="block text-slate-300 font-medium mb-1">Règles et format</label>
                   <textarea
@@ -3174,6 +3291,49 @@ export const Admin: React.FC<AdminProps> = ({ onNavigate }) => {
                     </select>
                   </div>
                 </div>
+
+                {editingTournament.format === 'ucl' && (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-slate-300 font-medium mb-1">Journées de Ligue</label>
+                      <input
+                        type="number"
+                        min="1"
+                        max="12"
+                        value={editingTournament.leagueRounds || 8}
+                        onChange={(e) => setEditingTournament({ ...editingTournament, leagueRounds: parseInt(e.target.value, 10) || 8 })}
+                        className="w-full px-3.5 py-2 rounded-xl bg-[#101520] border border-[#1e2738] text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-slate-300 font-medium mb-1">Phase éliminatoire</label>
+                      <select
+                        value={editingTournament.knockoutMode || 'single'}
+                        onChange={(e) => setEditingTournament({ ...editingTournament, knockoutMode: e.target.value as 'single' | 'two_leg' })}
+                        className="w-full px-3.5 py-2 rounded-xl bg-[#101520] border border-[#1e2738] text-white"
+                      >
+                        <option value="single">Match unique</option>
+                        <option value="two_leg">Aller-retour</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-slate-300 font-medium mb-1">Qualifiés en phase finale</label>
+                      <select
+                        value={editingTournament.qualifiedParticipants || ''}
+                        onChange={(e) => setEditingTournament({
+                          ...editingTournament,
+                          qualifiedParticipants: e.target.value ? Number(e.target.value) : undefined,
+                        })}
+                        className="w-full px-3.5 py-2 rounded-xl bg-[#101520] border border-[#1e2738] text-white"
+                      >
+                        <option value="">Automatique selon les participants</option>
+                        {[2, 3, 4, 6, 12, 24].map((count) => (
+                          <option key={count} value={count}>Top {count}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>

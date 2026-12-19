@@ -216,17 +216,17 @@ function getInitialDatabase() {
       description: "Le tournoi e-sport incontournable sur mobile de la saison ! Rassemblez-vous pour c\xE9l\xE9brer la comp\xE9tition et couronner le meilleur joueur dans une ambiance \xE9lectrique devant vos \xE9crans.",
       gameVersion: "EA SPORTS 27",
       platform: "T\xE9l\xE9phone (Mobile)",
-      format: "aller_retour",
+      format: "ucl",
       location: "Gaming Arena",
       city: "Maroc",
       startDate: "2027-04-25",
       time: "14:00",
       registrationDeadline: "2027-04-23T23:59:00.000Z",
       maxParticipants: 32,
-      entryFeeMAD: 49.99,
+      entryFeeMAD: 0,
       prizePool: "**** MAD + Troph\xE9e + T-shirt",
       status: "open",
-      rules: "Article 1 \u2013 Format des matchs : Les rencontres se disputent en mode \xAB Coup d\u2019envoi \xBB, avec une dur\xE9e de 5 minutes par mi-temps.\nArticle 2 \u2013 Syst\xE8me de confrontation : Chaque comp\xE9titeur doit affronter son adversaire lors de deux rencontres : un match aller et un match retour.\nArticle 3 \u2013 Fair-play et comportement : Le fair-play est obligatoire durant toute la comp\xE9tition. Tout comportement antisportif peut entra\xEEner la disqualification imm\xE9diate.\nArticle 4 \u2013 Utilisation des manettes : Manettes fournies ou manette personnelle autoris\xE9e apr\xE8s v\xE9rification technique.\nArticle 5 \u2013 Transmission des r\xE9sultats : Capture d\u2019\xE9cran du score final obligatoire apr\xE8s chaque match.\nArticle 6 \u2013 Fraude et falsification : Toute falsification entra\xEEne l\u2019\xE9limination imm\xE9diate.\nArticle 7 \u2013 V\xE9rification technique : L\u2019\xE9quipe technique v\xE9rifie l\u2019authenticit\xE9 des captures.\nArticle 8 \u2013 Retard et absence : Retard sup\xE9rieur \xE0 10 minutes = forfait automatique.",
+      rules: "Article 1 \u2013 Format des matchs : Les rencontres se disputent en mode \xAB Coup d\u2019envoi \xBB, avec une dur\xE9e de 5 minutes par mi-temps.\nArticle 2 \u2013 Syst\xE8me de confrontation (UEFA Champions League) : Phase de Championnat \xE0 classement unique o\xF9 chaque joueur affronte plusieurs adversaires diff\xE9rents, suivie des Playoffs et de la phase \xE0 \xE9limination directe (Huiti\xE8mes, Quarts, Demi-finales et Finale).\nArticle 3 \u2013 Fair-play et comportement : Le fair-play est obligatoire durant toute la comp\xE9tition. Tout comportement antisportif peut entra\xEEner la disqualification imm\xE9diate.\nArticle 4 \u2013 Utilisation des manettes : Manettes fournies ou manette personnelle autoris\xE9e apr\xE8s v\xE9rification technique.\nArticle 5 \u2013 Transmission des r\xE9sultats : Capture d\u2019\xE9cran du score final obligatoire apr\xE8s chaque match.\nArticle 6 \u2013 Fraude et falsification : Toute falsification entra\xEEne l\u2019\xE9limination imm\xE9diate.\nArticle 7 \u2013 V\xE9rification technique : L\u2019\xE9quipe technique v\xE9rifie l\u2019authenticit\xE9 des captures.\nArticle 8 \u2013 Retard et absence : Retard sup\xE9rieur \xE0 10 minutes = forfait automatique.",
       bannerImage: "/assets/aistudio/Tournoi_de_football_n_on_esports_cfe91b50.png",
       createdAt: "2026-02-01T10:00:00.000Z"
     },
@@ -237,17 +237,17 @@ function getInitialDatabase() {
       description: "La comp\xE9tition d\u2019\xE9lite sur PC qui r\xE9unit les meilleurs joueurs pour s\u2019affronter et d\xE9crocher le titre de champion.",
       gameVersion: "EA SPORTS 27",
       platform: "PC",
-      format: "aller_retour",
+      format: "ucl",
       location: "Gaming Arena",
       city: "Maroc",
       startDate: "2026-03-14",
       time: "16:00",
       registrationDeadline: "2026-03-12T18:00:00.000Z",
       maxParticipants: 32,
-      entryFeeMAD: 49.99,
+      entryFeeMAD: 0,
       prizePool: "**** MAD + Troph\xE9e + T-shirt",
       status: "completed",
-      rules: "Article 1 \u2013 Format des matchs : Les rencontres se disputent en mode \xAB Coup d\u2019envoi \xBB, avec une dur\xE9e de 5 minutes par mi-temps.\nArticle 2 \u2013 Syst\xE8me de confrontation : Chaque comp\xE9titeur doit affronter son adversaire lors de deux rencontres : un match aller et un match retour.\nArticle 3 \u2013 Fair-play et comportement : Le fair-play est obligatoire durant toute la comp\xE9tition. Tout comportement antisportif peut entra\xEEner la disqualification imm\xE9diate.\nArticle 4 \u2013 Utilisation des manettes : Manettes fournies ou manette personnelle autoris\xE9e apr\xE8s v\xE9rification technique.\nArticle 5 \u2013 Transmission des r\xE9sultats : Capture d\u2019\xE9cran du score final obligatoire apr\xE8s chaque match.\nArticle 6 \u2013 Fraude et falsification : Toute falsification entra\xEEne l\u2019\xE9limination imm\xE9diate.\nArticle 7 \u2013 V\xE9rification technique : L\u2019\xE9quipe technique v\xE9rifie l\u2019authenticit\xE9 des captures.\nArticle 8 \u2013 Retard et absence : Retard sup\xE9rieur \xE0 10 minutes = forfait automatique.",
+      rules: "Article 1 \u2013 Format des matchs : Les rencontres se disputent en mode \xAB Coup d\u2019envoi \xBB, avec une dur\xE9e de 5 minutes par mi-temps.\nArticle 2 \u2013 Syst\xE8me de confrontation (UEFA Champions League) : Phase de Championnat \xE0 classement unique o\xF9 chaque joueur affronte plusieurs adversaires diff\xE9rents, suivie des Playoffs et de la phase \xE0 \xE9limination directe (Huiti\xE8mes, Quarts, Demi-finales et Finale).\nArticle 3 \u2013 Fair-play et comportement : Le fair-play est obligatoire durant toute la comp\xE9tition. Tout comportement antisportif peut entra\xEEner la disqualification imm\xE9diate.\nArticle 4 \u2013 Utilisation des manettes : Manettes fournies ou manette personnelle autoris\xE9e apr\xE8s v\xE9rification technique.\nArticle 5 \u2013 Transmission des r\xE9sultats : Capture d\u2019\xE9cran du score final obligatoire apr\xE8s chaque match.\nArticle 6 \u2013 Fraude et falsification : Toute falsification entra\xEEne l\u2019\xE9limination imm\xE9diate.\nArticle 7 \u2013 V\xE9rification technique : L\u2019\xE9quipe technique v\xE9rifie l\u2019authenticit\xE9 des captures.\nArticle 8 \u2013 Retard et absence : Retard sup\xE9rieur \xE0 10 minutes = forfait automatique.",
       bannerImage: "/assets/aistudio/Tournoi_de_football_n_on_esports_cfe91b50.png",
       createdAt: "2026-01-20T12:00:00.000Z"
     }
@@ -865,7 +865,7 @@ function getInitialDatabase() {
       read: true
     }
   ];
-  return { users, tournaments, registrations, matches, contacts, notifications, paymentSubmissions: [] };
+  return { users, tournaments, registrations, matches, contacts, notifications };
 }
 function loadDatabase() {
   let loaded;
@@ -892,9 +892,6 @@ function loadDatabase() {
   if (!Array.isArray(loaded.registrations)) {
     loaded.registrations = [];
   }
-  if (!Array.isArray(loaded.paymentSubmissions)) {
-    loaded.paymentSubmissions = [];
-  }
   let needsSync = false;
   loaded.registrations.forEach((r, idx) => {
     if (!r.registrationNumber) {
@@ -902,16 +899,21 @@ function loadDatabase() {
       needsSync = true;
     }
   });
+  const uclArticle2 = "Article 2 \u2013 Syst\xE8me de confrontation (UEFA Champions League) : Phase de Championnat \xE0 classement unique o\xF9 chaque joueur affronte plusieurs adversaires diff\xE9rents, suivie des Playoffs et de la phase \xE0 \xE9limination directe (Huiti\xE8mes, Quarts, Demi-finales et Finale).";
   loaded.tournaments?.forEach((t) => {
+    if (t.format === "aller_retour" || t.format === "championship") {
+      t.format = "ucl";
+      needsSync = true;
+    }
+    if (t.rules && t.rules.includes("un match aller et un match retour")) {
+      t.rules = t.rules.replace(/Article 2 – Système de confrontation[^\n]*/g, uclArticle2);
+      needsSync = true;
+    }
     if (t.id === "tourn_spring_2026") {
       if (t.name !== "Championnat sur t\xE9l\xE9phone") {
         t.name = "Championnat sur t\xE9l\xE9phone";
         t.slug = "championnat-sur-telephone";
         t.platform = "T\xE9l\xE9phone (Mobile)";
-        needsSync = true;
-      }
-      if (t.entryFeeMAD !== 49.99) {
-        t.entryFeeMAD = 49.99;
         needsSync = true;
       }
       if (!t.bannerImage || t.bannerImage.includes("f455c630-cebe-4da1-8e64-ad18d396300f_73791cd5.png") || t.bannerImage.includes("Affiche_FCT_eFootball_n_on_vert_781c96c2.png") || t.bannerImage.includes("a8122cd3-7ef9-44e0-b5a7-6cc0230fe1eb_a174390d.png")) {
@@ -923,10 +925,6 @@ function loadDatabase() {
         t.name = "Championnat sur PC";
         t.slug = "championnat-sur-pc";
         t.platform = "PC";
-        needsSync = true;
-      }
-      if (t.entryFeeMAD !== 49.99) {
-        t.entryFeeMAD = 49.99;
         needsSync = true;
       }
       if (!t.bannerImage || t.bannerImage.includes("f455c630-cebe-4da1-8e64-ad18d396300f_73791cd5.png") || t.bannerImage.includes("Affiche_FCT_eFootball_n_on_vert_781c96c2.png") || t.bannerImage.includes("a8122cd3-7ef9-44e0-b5a7-6cc0230fe1eb_a174390d.png")) {
@@ -1156,7 +1154,7 @@ L'\xE9quipe FC TOURNAMENT.`;
 const ADMIN_NOTIFICATION_EMAIL = "alio227ng@gmail.com";
 const FORMBOLD_ENDPOINT = "https://formbold.com/s/oWp4p";
 async function notifyAdminAndFormBold(event) {
-  const eventLabel = event.type === "user_account" ? "CR\xC9ATION DE COMPTE JOUEUR" : event.type === "tournament_registration" ? "NOUVELLE INSCRIPTION AU TOURNOI" : event.type === "payment_submission" ? "D\xC9P\xD4T DE JUSTIFICATIF DE PAIEMENT" : "NOUVEAU MESSAGE DE CONTACT";
+  const eventLabel = event.type === "user_account" ? "CR\xC9ATION DE COMPTE JOUEUR" : event.type === "tournament_registration" ? "NOUVELLE INSCRIPTION AU TOURNOI" : "NOUVEAU MESSAGE DE CONTACT";
   try {
     const formParams = new URLSearchParams();
     formParams.append("Email", event.senderEmail || ADMIN_NOTIFICATION_EMAIL);
@@ -1422,19 +1420,24 @@ app.use("/assets", express.static(path.join(__dirname, "public/assets")));
 app.use(express.static(path.join(__dirname, "public")));
 const handleRegister = (req, res) => {
   try {
-    const { email, password, gamertag, firstName, lastName, favoriteTeam, bio } = req.body || {};
+    const { email, password, gamertag, firstName, lastName, city, favoriteTeam, bio } = req.body || {};
     if (!email || !password || !gamertag) {
       res.status(400).json({ error: "Champs obligatoires manquants : e-mail, pseudonyme et mot de passe." });
       return;
     }
     const emailTrimmed = String(email).trim().toLowerCase();
     const gamertagTrimmed = String(gamertag).trim();
+    const cityTrimmed = String(city || "").trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrimmed)) {
       res.status(400).json({ error: "Format d'adresse e-mail invalide (ex: joueur@domaine.com)." });
       return;
     }
     if (gamertagTrimmed.length < 2) {
       res.status(400).json({ error: "Le pseudonyme (Gamertag) doit comporter au moins 2 caract\xE8res." });
+      return;
+    }
+    if (!cityTrimmed) {
+      res.status(400).json({ error: "Veuillez renseigner votre ville de r\xE9sidence." });
       return;
     }
     if (String(password).length < 6) {
@@ -1459,6 +1462,7 @@ const handleRegister = (req, res) => {
       gamertag: gamertagTrimmed,
       firstName: (firstName || "").trim(),
       lastName: (lastName || "").trim(),
+      city: cityTrimmed,
       role: emailTrimmed === "alio227ng@gmail.com" || emailTrimmed.startsWith("admin@") ? "admin" : "player",
       favoriteTeam: (favoriteTeam || "EA FC Club").trim(),
       bio: (bio || "").trim(),
@@ -1470,7 +1474,7 @@ const handleRegister = (req, res) => {
       id: `notif_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
       type: "new_registration",
       title: "Nouveau compte joueur cr\xE9\xE9",
-      message: `Le joueur ${gamertagTrimmed} (${(newUser.firstName || "") + " " + (newUser.lastName || "")}) vient de s'inscrire avec l'e-mail ${emailTrimmed}.`,
+      message: `Le joueur ${gamertagTrimmed} (${(newUser.firstName || "") + " " + (newUser.lastName || "")} \u2014 ${cityTrimmed}) vient de s'inscrire avec l'e-mail ${emailTrimmed}.`,
       playerName: `${newUser.firstName || ""} ${newUser.lastName || ""}`.trim() || gamertagTrimmed,
       gamertag: gamertagTrimmed,
       userEmail: emailTrimmed,
@@ -1490,7 +1494,8 @@ const handleRegister = (req, res) => {
       senderEmail: emailTrimmed,
       senderName: `${newUser.firstName || ""} ${newUser.lastName || ""}`.trim() || gamertagTrimmed,
       gamertag: gamertagTrimmed,
-      details: `Cr\xE9ation de profil comp\xE9titeur r\xE9ussie. \xC9quipe s\xE9lectionn\xE9e: ${newUser.favoriteTeam}.`
+      city: cityTrimmed,
+      details: `Cr\xE9ation de profil comp\xE9titeur r\xE9ussie. Ville : ${cityTrimmed}. \xC9quipe s\xE9lectionn\xE9e: ${newUser.favoriteTeam}.`
     }).catch((err) => console.warn("Erreur notifyAdminAndFormBold sur user_account:", err));
     const token = crypto.randomBytes(32).toString("hex");
     sessions.set(token, {
@@ -1558,7 +1563,7 @@ const handleMe = (req, res) => {
 app.get("/api/auth/me", handleMe);
 app.get("/auth/me", handleMe);
 app.put("/api/auth/profile", requireAuth, (req, res) => {
-  const { gamertag, firstName, lastName, favoriteTeam, bio, avatarUrl } = req.body;
+  const { gamertag, firstName, lastName, city, favoriteTeam, bio, avatarUrl } = req.body;
   const userIndex = db.users.findIndex((u) => u.id === req.user.id);
   if (userIndex === -1) {
     res.status(404).json({ error: "Utilisateur introuvable." });
@@ -1576,6 +1581,7 @@ app.put("/api/auth/profile", requireAuth, (req, res) => {
   }
   if (firstName !== void 0) db.users[userIndex].firstName = firstName.trim();
   if (lastName !== void 0) db.users[userIndex].lastName = lastName.trim();
+  if (city !== void 0) db.users[userIndex].city = String(city).trim();
   if (favoriteTeam !== void 0) db.users[userIndex].favoriteTeam = favoriteTeam.trim();
   if (bio !== void 0) db.users[userIndex].bio = bio.trim();
   if (avatarUrl !== void 0) db.users[userIndex].avatarUrl = avatarUrl.trim();
@@ -1666,22 +1672,26 @@ app.post("/api/tournaments/:id/register", async (req, res) => {
   }
   const {
     playerName,
+    city,
     phone,
     gamertag,
     userEmail,
     email,
     teamSelected,
     controllerPreference,
-    notes,
-    paymentProof,
-    paymentProofName
+    notes
   } = req.body || {};
   const cleanPlayerName = (playerName || (req.user ? `${req.user.firstName} ${req.user.lastName}` : "")).trim();
+  const cleanCity = (city || req.user?.city || "").trim();
   const cleanGamertag = (gamertag || req.user?.gamertag || "").trim();
   const cleanEmail = (userEmail || email || req.user?.email || "").trim().toLowerCase();
   const cleanPhone = (phone || "").trim();
   if (!cleanPlayerName || cleanPlayerName.length < 2) {
     res.status(400).json({ error: "Veuillez saisir votre nom et pr\xE9nom complets." });
+    return;
+  }
+  if (!cleanCity) {
+    res.status(400).json({ error: "Veuillez renseigner votre ville de r\xE9sidence." });
     return;
   }
   if (!cleanGamertag || cleanGamertag.length < 2) {
@@ -1694,19 +1704,6 @@ app.post("/api/tournaments/:id/register", async (req, res) => {
   }
   if (!cleanPhone || cleanPhone.length < 6) {
     res.status(400).json({ error: "Veuillez renseigner un num\xE9ro de t\xE9l\xE9phone valide." });
-    return;
-  }
-  if (!paymentProof || typeof paymentProof !== "string" || !paymentProof.startsWith("data:image/")) {
-    res.status(400).json({
-      error: "La capture d'\xE9cran du paiement (JPG, JPEG ou PNG) est obligatoire pour finaliser votre inscription."
-    });
-    return;
-  }
-  const matchFormat = paymentProof.match(/^data:image\/(jpeg|jpg|png);base64,/i);
-  if (!matchFormat) {
-    res.status(400).json({
-      error: "Format de la capture non support\xE9. Veuillez joindre une image au format JPG, JPEG ou PNG."
-    });
     return;
   }
   const existing = db.registrations.find(
@@ -1726,17 +1723,22 @@ app.post("/api/tournaments/:id/register", async (req, res) => {
     userId: req.user ? req.user.id : `guest_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
     gamertag: cleanGamertag,
     playerName: cleanPlayerName,
+    city: cleanCity,
     userEmail: cleanEmail,
     phone: cleanPhone,
     teamSelected: teamSelected ? String(teamSelected).trim() : req.user?.favoriteTeam || "Real Madrid",
     controllerPreference: controllerPreference ? String(controllerPreference).trim() : "Manette personnelle PS5",
     notes: notes ? String(notes).trim() : void 0,
-    paymentProof,
-    paymentProofName: paymentProofName ? String(paymentProofName).trim().slice(0, 100) : "recu_paiement.png",
     status: "pending",
     registeredAt: (/* @__PURE__ */ new Date()).toISOString(),
     seed: confirmedCount + 1
   };
+  if (req.user) {
+    const authUser = db.users.find((u) => u.id === req.user.id);
+    if (authUser && !authUser.city) {
+      authUser.city = cleanCity;
+    }
+  }
   const isConfigured = isSupabaseConfigured();
   if (isConfigured) {
     const insertResult = await insertRegistrationToSupabase(newRegistration);
@@ -1756,7 +1758,7 @@ app.post("/api/tournaments/:id/register", async (req, res) => {
     id: `notif_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
     type: "new_registration",
     title: `Nouvelle Inscription Tournoi (${registrationNumber} - En attente)`,
-    message: `${cleanPlayerName} (${cleanGamertag}) vient de d\xE9poser l'inscription n\xB0 ${registrationNumber} avec capture de paiement pour le tournoi \xAB ${tournament.name} \xBB.`,
+    message: `${cleanPlayerName} (${cleanGamertag} \u2014 ${cleanCity}) vient de d\xE9poser l'inscription n\xB0 ${registrationNumber} pour le tournoi \xAB ${tournament.name} \xBB.`,
     playerName: cleanPlayerName,
     gamertag: cleanGamertag,
     userEmail: cleanEmail,
@@ -1772,7 +1774,7 @@ app.post("/api/tournaments/:id/register", async (req, res) => {
   broadcastStudioEvent("new_registration", {
     registration: newRegistration,
     stats: getRegistrationStats(),
-    message: `Nouvelle inscription : ${newRegistration.gamertag} (${newRegistration.playerName})`
+    message: `Nouvelle inscription : ${newRegistration.gamertag} (${newRegistration.playerName} - ${cleanCity})`
   });
   notifyAdminAndFormBold({
     type: "tournament_registration",
@@ -1780,13 +1782,14 @@ app.post("/api/tournaments/:id/register", async (req, res) => {
     senderEmail: cleanEmail,
     senderName: cleanPlayerName,
     gamertag: cleanGamertag,
+    city: cleanCity,
     phone: cleanPhone,
     tournamentName: tournament.name,
-    details: `Le joueur ${cleanPlayerName} (${cleanGamertag}) a d\xE9pos\xE9 son inscription avec capture de preuve de paiement (${paymentProofName || "capture.png"}). Statut actuel: En attente de validation.`
+    details: `Le joueur ${cleanPlayerName} (${cleanGamertag}), r\xE9sidant \xE0 ${cleanCity}, a d\xE9pos\xE9 son inscription. Statut actuel: En attente de validation.`
   }).catch((err) => console.warn("Erreur notifyAdminAndFormBold sur tournament_registration:", err));
   res.json({
     registration: newRegistration,
-    message: "Inscription et preuve de paiement enregistr\xE9es avec succ\xE8s ! Votre inscription est en attente de v\xE9rification par l\u2019administrateur."
+    message: "Inscription enregistr\xE9e avec succ\xE8s ! Votre demande est en attente de validation par l\u2019administrateur."
   });
 });
 app.delete("/api/tournaments/:id/register", requireAuth, (req, res) => {
@@ -1809,212 +1812,6 @@ app.delete("/api/tournaments/:id/register", requireAuth, (req, res) => {
   db.registrations.splice(regIndex, 1);
   saveDatabase(db);
   res.json({ message: "Votre inscription a bien \xE9t\xE9 annul\xE9e." });
-});
-app.post("/api/payments/submit", (req, res) => {
-  try {
-    const {
-      paymentMethod,
-      proofData,
-      proofName,
-      proofType,
-      proofSize,
-      tournamentId,
-      gamertag,
-      playerName,
-      userEmail,
-      phone,
-      notes
-    } = req.body;
-    if (!paymentMethod || !["cih", "bmce", "mtn_momo"].includes(paymentMethod)) {
-      res.status(400).json({ error: "Moyen de paiement non reconnu (CIH Bank, BMCE Bank ou MTN MoMo attendu)." });
-      return;
-    }
-    if (!proofData || typeof proofData !== "string") {
-      res.status(400).json({ error: "Veuillez joindre le justificatif de paiement (capture d\u2019\xE9cran ou fichier PDF)." });
-      return;
-    }
-    const isDataUrl = proofData.startsWith("data:");
-    if (!isDataUrl) {
-      res.status(400).json({ error: "Format de fichier justificatif invalide." });
-      return;
-    }
-    const isImage = proofData.startsWith("data:image/");
-    const isPdf = proofData.startsWith("data:application/pdf");
-    if (!isImage && !isPdf) {
-      res.status(400).json({ error: "Format de fichier non support\xE9. Veuillez joindre une image (JPG, PNG) ou un PDF." });
-      return;
-    }
-    let authUser;
-    const authHeader = req.headers.authorization;
-    if (authHeader && authHeader.startsWith("Bearer ")) {
-      const token = authHeader.split(" ")[1];
-      if (token && token !== "null" && token !== "undefined") {
-        const session = sessions.get(token);
-        if (session && session.expiresAt > Date.now()) {
-          authUser = db.users.find((u) => u.id === session.userId);
-        }
-      }
-    }
-    const finalGamertag = (authUser?.gamertag || gamertag || "").trim();
-    const finalPlayerName = (authUser ? `${authUser.firstName} ${authUser.lastName}` : playerName || "").trim();
-    const finalEmail = (authUser?.email || userEmail || "").trim();
-    const finalUserId = authUser?.id || `usr_guest_${Date.now()}`;
-    if (!finalGamertag || finalGamertag.length < 2) {
-      res.status(400).json({ error: "Veuillez pr\xE9ciser votre Gamertag (pseudo)." });
-      return;
-    }
-    if (!finalEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(finalEmail)) {
-      res.status(400).json({ error: "Veuillez pr\xE9ciser une adresse e-mail valide pour le suivi." });
-      return;
-    }
-    const paymentMethodNames = {
-      cih: "CIH BANK (RIB: 6046878211016200)",
-      bmce: "BMCE BANK (RIB: 011570000007200000447220)",
-      mtn_momo: "MTN MOMO (Num\xE9ro: 0162403071)"
-    };
-    const tourn = tournamentId ? db.tournaments.find((t) => t.id === tournamentId) : void 0;
-    const submission = {
-      id: `pay_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-      userId: finalUserId,
-      gamertag: finalGamertag,
-      playerName: finalPlayerName || finalGamertag,
-      userEmail: finalEmail,
-      phone: phone || "",
-      tournamentId: tourn?.id || tournamentId || void 0,
-      tournamentName: tourn?.name || void 0,
-      paymentMethod,
-      paymentMethodName: paymentMethodNames[paymentMethod] || paymentMethod,
-      amountMAD: tourn?.entryFeeMAD || 49.99,
-      proofData,
-      proofName: (proofName || "justificatif_paiement").slice(0, 100),
-      proofType: proofType || (isPdf ? "application/pdf" : "image/jpeg"),
-      proofSize: proofSize || void 0,
-      notes: (notes || "").slice(0, 500),
-      status: "pending",
-      createdAt: (/* @__PURE__ */ new Date()).toISOString()
-    };
-    db.paymentSubmissions.unshift(submission);
-    db.notifications.unshift({
-      id: `notif_pay_${Date.now()}`,
-      type: "new_registration",
-      title: `Nouveau justificatif de paiement re\xE7u : ${finalGamertag}`,
-      message: `${finalPlayerName || finalGamertag} a soumis un justificatif de paiement via ${paymentMethodNames[paymentMethod] || paymentMethod}. Montant : ${submission.amountMAD} MAD.`,
-      playerName: finalPlayerName,
-      gamertag: finalGamertag,
-      userEmail: finalEmail,
-      phone: phone || "",
-      tournamentId: tourn?.id,
-      tournamentName: tourn?.name,
-      createdAt: (/* @__PURE__ */ new Date()).toISOString(),
-      read: false
-    });
-    saveDatabase(db);
-    notifyAdminAndFormBold({
-      type: "payment_submission",
-      title: `[FC TOURNAMENT] Justificatif de Paiement : ${finalGamertag}`,
-      senderEmail: finalEmail,
-      senderName: finalPlayerName || finalGamertag,
-      gamertag: finalGamertag,
-      phone: phone || "",
-      tournamentName: tourn?.name || "Paiement direct",
-      details: `Justificatif de paiement d\xE9pos\xE9 par ${finalPlayerName} (${finalGamertag}). Moyen : ${paymentMethodNames[paymentMethod]}. Fichier : ${submission.proofName}. Statut : En attente de validation manuelle par l'administrateur.`
-    }).catch(() => {
-    });
-    res.json({
-      success: true,
-      message: "Votre justificatif de paiement a \xE9t\xE9 soumis avec succ\xE8s ! Il sera examin\xE9 par l\u2019administrateur sous 24h.",
-      submission
-    });
-  } catch (err) {
-    console.error("Erreur submission justificatif:", err);
-    res.status(500).json({ error: "Une erreur est survenue lors de l\u2019envoi de votre justificatif." });
-  }
-});
-app.get("/api/payments/my-submissions", requireAuth, (req, res) => {
-  const userPayments = db.paymentSubmissions.filter(
-    (p) => p.userId === req.user.id || p.userEmail.toLowerCase() === req.user.email.toLowerCase() || p.gamertag.toLowerCase() === req.user.gamertag.toLowerCase()
-  );
-  res.json(userPayments);
-});
-app.get("/api/admin/payments", requireAdmin, (req, res) => {
-  res.json(db.paymentSubmissions || []);
-});
-app.patch("/api/admin/payments/:id/status", requireAdmin, (req, res) => {
-  const { id } = req.params;
-  const { status, rejectionReason } = req.body;
-  if (!["pending", "accepted", "rejected"].includes(status)) {
-    res.status(400).json({ error: "Statut invalide." });
-    return;
-  }
-  const submission = db.paymentSubmissions.find((p) => p.id === id);
-  if (!submission) {
-    res.status(404).json({ error: "Justificatif de paiement introuvable." });
-    return;
-  }
-  submission.status = status;
-  submission.reviewedAt = (/* @__PURE__ */ new Date()).toISOString();
-  submission.reviewedBy = req.user?.gamertag || "Admin_Staff";
-  if (status === "rejected") {
-    submission.rejectionReason = rejectionReason || "Justificatif non conforme ou illisible";
-  } else {
-    submission.rejectionReason = void 0;
-  }
-  if (submission.tournamentId) {
-    const reg = db.registrations.find(
-      (r) => r.tournamentId === submission.tournamentId && (r.userId === submission.userId || r.gamertag.toLowerCase() === submission.gamertag.toLowerCase() || r.userEmail && r.userEmail.toLowerCase() === submission.userEmail.toLowerCase())
-    );
-    if (reg) {
-      if (status === "accepted" && reg.status !== "confirmed") {
-        reg.status = "confirmed";
-        reg.validatedAt = (/* @__PURE__ */ new Date()).toISOString();
-        reg.reviewedBy = req.user?.gamertag || "Admin_Staff";
-      } else if (status === "rejected" && reg.status !== "rejected") {
-        reg.status = "rejected";
-        reg.rejectedAt = (/* @__PURE__ */ new Date()).toISOString();
-        reg.rejectionReason = submission.rejectionReason;
-      }
-    }
-  }
-  saveDatabase(db);
-  res.json({
-    success: true,
-    message: `Justificatif ${status === "accepted" ? "accept\xE9" : "refus\xE9"} avec succ\xE8s.`,
-    submission
-  });
-});
-app.get("/api/admin/payments/:id/download-proof", requireAdmin, (req, res) => {
-  const submission = db.paymentSubmissions.find((p) => p.id === req.params.id);
-  if (!submission || !submission.proofData) {
-    res.status(404).json({ error: "Fichier justificatif introuvable." });
-    return;
-  }
-  const matches = submission.proofData.match(/^data:([a-zA-Z0-9/+-]+);base64,(.+)$/);
-  if (!matches || matches.length < 3) {
-    res.status(400).json({ error: "Format de fichier corrompu." });
-    return;
-  }
-  const mimeType = matches[1].toLowerCase();
-  let ext = "bin";
-  if (mimeType.includes("pdf")) ext = "pdf";
-  else if (mimeType.includes("jpeg") || mimeType.includes("jpg")) ext = "jpg";
-  else if (mimeType.includes("png")) ext = "png";
-  const buffer = Buffer.from(matches[2], "base64");
-  const safeName = submission.gamertag.replace(/[^a-zA-Z0-9_-]/g, "_") || "justificatif";
-  const filename = `justificatif-${submission.paymentMethod}-${safeName}-${submission.id}.${ext}`;
-  res.setHeader("Content-Type", mimeType);
-  res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-  res.setHeader("Content-Length", buffer.length.toString());
-  res.send(buffer);
-});
-app.delete("/api/admin/payments/:id", requireAdmin, (req, res) => {
-  const idx = db.paymentSubmissions.findIndex((p) => p.id === req.params.id);
-  if (idx === -1) {
-    res.status(404).json({ error: "Justificatif introuvable." });
-    return;
-  }
-  db.paymentSubmissions.splice(idx, 1);
-  saveDatabase(db);
-  res.json({ success: true, message: "Justificatif supprim\xE9 avec succ\xE8s." });
 });
 app.get("/api/matches", (req, res) => {
   const { tournamentId, status } = req.query;
@@ -2239,12 +2036,20 @@ app.post("/api/admin/tournaments", requireAdmin, (req, res) => {
     registrationDeadline,
     maxParticipants,
     entryFeeMAD,
+    leagueRounds,
+    knockoutMode,
+    qualifiedParticipants,
     prizePool,
     rules,
     bannerImage
   } = req.body;
   if (!name || !startDate || !time) {
     res.status(400).json({ error: "Le nom, la date et l\u2019heure du tournoi sont obligatoires." });
+    return;
+  }
+  const qualificationLimit = Number(qualifiedParticipants) || void 0;
+  if (qualificationLimit && ![2, 3, 4, 6, 12, 24].includes(qualificationLimit)) {
+    res.status(400).json({ error: "Le nombre de qualifi\xE9s doit \xEAtre automatique, 2, 3, 4, 6, 12 ou 24." });
     return;
   }
   const slug = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -2255,14 +2060,17 @@ app.post("/api/admin/tournaments", requireAdmin, (req, res) => {
     description: (description || "Tournoi de football virtuel eSport").trim(),
     gameVersion: (gameVersion || "EA SPORTS FC 25").trim(),
     platform: (platform || "e-Football").trim(),
-    format: format || "single_elimination",
+    format: format || "ucl",
     location: (location || "Gaming Arena").trim(),
     city: "Maroc",
     startDate,
     time,
     registrationDeadline: registrationDeadline || `${startDate}T${time}:00.000Z`,
     maxParticipants: parseInt(maxParticipants, 10) || 32,
-    entryFeeMAD: parseFloat(entryFeeMAD) || 0,
+    entryFeeMAD: 0,
+    leagueRounds: Math.max(1, Math.min(12, parseInt(leagueRounds, 10) || 8)),
+    knockoutMode: knockoutMode === "two_leg" ? "two_leg" : "single",
+    qualifiedParticipants: qualificationLimit,
     prizePool: (prizePool || "Troph\xE9e + M\xE9dailles").trim(),
     status: "open",
     rules: (rules || "R\xE8glement officiel EA FC Tournament").trim(),
@@ -2280,9 +2088,22 @@ app.put("/api/admin/tournaments/:id", requireAdmin, (req, res) => {
     return;
   }
   const body = req.body;
+  const hasQualificationSetting = Object.prototype.hasOwnProperty.call(body, "qualifiedParticipants");
+  const qualificationLimit = body.qualifiedParticipants === "" || body.qualifiedParticipants == null ? void 0 : Number(body.qualifiedParticipants) || void 0;
+  if (qualificationLimit && ![2, 3, 4, 6, 12, 24].includes(qualificationLimit)) {
+    res.status(400).json({ error: "Le nombre de qualifi\xE9s doit \xEAtre automatique, 2, 3, 4, 6, 12 ou 24." });
+    return;
+  }
+  const updatedBody = {
+    ...body,
+    entryFeeMAD: db.tournaments[tIndex].entryFeeMAD,
+    leagueRounds: body.leagueRounds ? Math.max(1, Math.min(12, parseInt(body.leagueRounds, 10) || 8)) : db.tournaments[tIndex].leagueRounds,
+    knockoutMode: body.knockoutMode === "two_leg" ? "two_leg" : "single",
+    qualifiedParticipants: hasQualificationSetting ? qualificationLimit : db.tournaments[tIndex].qualifiedParticipants
+  };
   db.tournaments[tIndex] = {
     ...db.tournaments[tIndex],
-    ...body,
+    ...updatedBody,
     id: db.tournaments[tIndex].id
     // preserve id
   };
@@ -2323,7 +2144,7 @@ app.get("/api/admin/users", requireAdmin, (req, res) => {
   if (search && typeof search === "string" && search.trim() !== "") {
     const q = search.trim().toLowerCase();
     usersList = usersList.filter(
-      (u) => u.gamertag.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.firstName && u.firstName.toLowerCase().includes(q) || u.lastName && u.lastName.toLowerCase().includes(q)
+      (u) => u.gamertag.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.city && u.city.toLowerCase().includes(q) || u.firstName && u.firstName.toLowerCase().includes(q) || u.lastName && u.lastName.toLowerCase().includes(q)
     );
   }
   usersList.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
@@ -2362,7 +2183,7 @@ app.get("/api/admin/registrations", requireAdmin, async (req, res) => {
           db.registrations.push(sReg);
           hasNew = true;
         } else {
-          if (sReg.status !== db.registrations[idx].status || sReg.paymentProof && !db.registrations[idx].paymentProof) {
+          if (sReg.status !== db.registrations[idx].status || sReg.city && !db.registrations[idx].city) {
             db.registrations[idx] = { ...db.registrations[idx], ...sReg };
             hasNew = true;
           }
@@ -2393,7 +2214,7 @@ app.get("/api/admin/registrations", requireAdmin, async (req, res) => {
   if (search && typeof search === "string" && search.trim() !== "") {
     const q = search.trim().toLowerCase();
     list = list.filter(
-      (r) => r.playerName.toLowerCase().includes(q) || r.gamertag.toLowerCase().includes(q) || r.userEmail && r.userEmail.toLowerCase().includes(q) || r.phone && r.phone.toLowerCase().includes(q) || r.tournamentName && r.tournamentName.toLowerCase().includes(q)
+      (r) => r.playerName.toLowerCase().includes(q) || r.gamertag.toLowerCase().includes(q) || r.city && r.city.toLowerCase().includes(q) || r.userEmail && r.userEmail.toLowerCase().includes(q) || r.phone && r.phone.toLowerCase().includes(q) || r.tournamentName && r.tournamentName.toLowerCase().includes(q)
     );
   }
   list.sort((a, b) => new Date(b.registeredAt).getTime() - new Date(a.registeredAt).getTime());
@@ -2435,6 +2256,7 @@ app.get("/api/admin/registrations/export", requireAdmin, (req, res) => {
   const header = [
     "Dossard",
     "Nom et Pr\xE9nom",
+    "Ville",
     "Pseudo EA FC",
     "Num\xE9ro de T\xE9l\xE9phone",
     "Adresse E-mail",
@@ -2448,6 +2270,7 @@ app.get("/api/admin/registrations/export", requireAdmin, (req, res) => {
   const rows = list.map((r) => [
     escapeCsv(r.seed || "-"),
     escapeCsv(r.playerName),
+    escapeCsv(r.city || "Non renseign\xE9e"),
     escapeCsv(r.gamertag),
     escapeCsv(r.phone || "Non renseign\xE9"),
     escapeCsv(r.userEmail || "Non renseign\xE9"),
@@ -2514,7 +2337,7 @@ app.put("/api/admin/registrations/:id/status", requireAdmin, async (req, res) =>
     }
   } else if (status === "rejected") {
     reg.rejectedAt = (/* @__PURE__ */ new Date()).toISOString();
-    reg.rejectionReason = rejectionReason || req.body.reason || "Dossier ou paiement non conforme";
+    reg.rejectionReason = rejectionReason || req.body.reason || "Dossier non conforme";
     reg.reviewedBy = req.user?.gamertag || "Google AI Studio Admin";
     delete reg.validatedAt;
   } else if (status === "pending") {
@@ -2565,6 +2388,35 @@ app.put("/api/admin/registrations/:id/status", requireAdmin, async (req, res) =>
     message
   });
 });
+app.put("/api/admin/registrations/:id/city", requireAdmin, async (req, res) => {
+  const city = String(req.body?.city || "").trim();
+  if (city.length < 2) {
+    res.status(400).json({ error: "La ville doit contenir au moins 2 caract\xE8res." });
+    return;
+  }
+  const regIndex = db.registrations.findIndex(
+    (r) => r.id === req.params.id || r.registrationNumber?.toLowerCase() === String(req.params.id).toLowerCase()
+  );
+  if (regIndex === -1) {
+    res.status(404).json({ error: "Inscription introuvable." });
+    return;
+  }
+  const registration = db.registrations[regIndex];
+  registration.city = city;
+  const user = db.users.find(
+    (candidate) => candidate.id === registration.userId || !!registration.userEmail && candidate.email.toLowerCase() === registration.userEmail.toLowerCase()
+  );
+  if (user) user.city = city;
+  if (isSupabaseConfigured()) {
+    const updateResult = await updateRegistrationStatusInSupabase(registration.id, { city });
+    if (!updateResult.success) {
+      res.status(500).json({ error: `\xC9chec de la mise \xE0 jour de la ville dans Supabase (${updateResult.error}).` });
+      return;
+    }
+  }
+  saveDatabase(db);
+  res.json({ success: true, registration, message: "Ville mise \xE0 jour avec succ\xE8s." });
+});
 app.post("/api/admin/studio/registrations/:id/action", requireAdmin, async (req, res) => {
   const { action, rejectionReason } = req.body || {};
   const status = action === "accept" ? "confirmed" : action === "reject" ? "rejected" : null;
@@ -2612,7 +2464,7 @@ app.post("/api/admin/studio/registrations/:id/action", requireAdmin, async (req,
     }
   } else {
     reg.rejectedAt = (/* @__PURE__ */ new Date()).toISOString();
-    reg.rejectionReason = rejectionReason || req.body.reason || "Dossier ou paiement non conforme";
+    reg.rejectionReason = rejectionReason || req.body.reason || "Dossier non conforme";
     reg.reviewedBy = req.user?.gamertag || "Google AI Studio Admin";
     delete reg.validatedAt;
   }
@@ -2846,27 +2698,6 @@ app.delete("/api/admin/registrations/:id", requireAdmin, async (req, res) => {
   saveDatabase(db);
   res.json({ success: true, message: "Inscription supprim\xE9e avec succ\xE8s." });
 });
-app.get("/api/admin/registrations/:id/payment-proof", requireAdmin, (req, res) => {
-  const reg = db.registrations.find((r) => r.id === req.params.id);
-  if (!reg || !reg.paymentProof) {
-    res.status(404).json({ error: "Capture d'\xE9cran du paiement introuvable pour cette inscription." });
-    return;
-  }
-  const matches = reg.paymentProof.match(/^data:image\/([a-zA-Z0-9+]+);base64,(.+)$/);
-  if (!matches || matches.length < 3) {
-    res.status(400).json({ error: "Format de la capture d'\xE9cran invalide." });
-    return;
-  }
-  const mimeSubtype = matches[1].toLowerCase();
-  const ext = mimeSubtype === "jpeg" ? "jpg" : mimeSubtype;
-  const imageBuffer = Buffer.from(matches[2], "base64");
-  const safeGamertag = reg.gamertag.replace(/[^a-zA-Z0-9_-]/g, "_") || "joueur";
-  const filename = `preuve-paiement-${safeGamertag}-${reg.id}.${ext}`;
-  res.setHeader("Content-Type", `image/${mimeSubtype}`);
-  res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-  res.setHeader("Cache-Control", "private, no-cache");
-  res.send(imageBuffer);
-});
 app.get("/api/admin/notifications", requireAdmin, (_req, res) => {
   const notifs = db.notifications || [];
   const unreadCount = notifs.filter((n) => !n.read).length;
@@ -2903,6 +2734,715 @@ app.delete("/api/admin/notifications", requireAdmin, (_req, res) => {
   saveDatabase(db);
   res.json({ success: true, message: "Toutes les notifications ont \xE9t\xE9 supprim\xE9es." });
 });
+function computeTournamentLeagueStandings(tournamentId) {
+  const confirmedRegs = db.registrations.filter(
+    (r) => r.tournamentId === tournamentId && r.status === "confirmed"
+  );
+  const map = /* @__PURE__ */ new Map();
+  for (const reg of confirmedRegs) {
+    map.set(reg.userId, {
+      userId: reg.userId,
+      gamertag: reg.gamertag,
+      playerName: reg.playerName,
+      played: 0,
+      won: 0,
+      drawn: 0,
+      lost: 0,
+      goalsFor: 0,
+      goalsAgainst: 0,
+      goalDiff: 0,
+      points: 0
+    });
+  }
+  const leagueMatches = db.matches.filter(
+    (m) => m.tournamentId === tournamentId && (m.stage === "league" || m.stage === "group") && m.status === "completed" && m.player1Score !== null && m.player2Score !== null && m.player1Id && m.player2Id
+  );
+  for (const m of leagueMatches) {
+    if (!m.player1Id || !m.player2Id) continue;
+    if (!map.has(m.player1Id)) {
+      map.set(m.player1Id, {
+        userId: m.player1Id,
+        gamertag: m.player1Gamertag,
+        playerName: m.player1Gamertag,
+        played: 0,
+        won: 0,
+        drawn: 0,
+        lost: 0,
+        goalsFor: 0,
+        goalsAgainst: 0,
+        goalDiff: 0,
+        points: 0
+      });
+    }
+    if (!map.has(m.player2Id)) {
+      map.set(m.player2Id, {
+        userId: m.player2Id,
+        gamertag: m.player2Gamertag,
+        playerName: m.player2Gamertag,
+        played: 0,
+        won: 0,
+        drawn: 0,
+        lost: 0,
+        goalsFor: 0,
+        goalsAgainst: 0,
+        goalDiff: 0,
+        points: 0
+      });
+    }
+    const s1 = map.get(m.player1Id);
+    const s2 = map.get(m.player2Id);
+    const g1 = m.player1Score;
+    const g2 = m.player2Score;
+    s1.played += 1;
+    s2.played += 1;
+    s1.goalsFor += g1;
+    s1.goalsAgainst += g2;
+    s2.goalsFor += g2;
+    s2.goalsAgainst += g1;
+    if (g1 > g2) {
+      s1.won += 1;
+      s1.points += 3;
+      s2.lost += 1;
+    } else if (g2 > g1) {
+      s2.won += 1;
+      s2.points += 3;
+      s1.lost += 1;
+    } else {
+      s1.drawn += 1;
+      s2.drawn += 1;
+      s1.points += 1;
+      s2.points += 1;
+    }
+  }
+  const sorted = Array.from(map.values()).map((row) => ({
+    ...row,
+    goalDiff: row.goalsFor - row.goalsAgainst
+  })).sort(
+    (a, b) => {
+      if (b.points !== a.points) return b.points - a.points;
+      if (b.goalDiff !== a.goalDiff) return b.goalDiff - a.goalDiff;
+      if (b.goalsFor !== a.goalsFor) return b.goalsFor - a.goalsFor;
+      const direct = leagueMatches.find(
+        (m) => m.tournamentId === tournamentId && (m.player1Id === a.userId && m.player2Id === b.userId || m.player1Id === b.userId && m.player2Id === a.userId)
+      );
+      if (direct && direct.player1Score !== null && direct.player2Score !== null) {
+        const aScore = direct.player1Id === a.userId ? direct.player1Score : direct.player2Score;
+        const bScore = direct.player1Id === b.userId ? direct.player1Score : direct.player2Score;
+        if (aScore !== bScore) return bScore - aScore;
+      }
+      return a.gamertag.localeCompare(b.gamertag);
+    }
+  );
+  return sorted.map((row, idx) => ({ ...row, position: idx + 1 }));
+}
+function buildUclKnockoutMatches(tournament, standings, adminName) {
+  const n = standings.length;
+  if (n < 2) return [];
+  const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+  const baseDate = new Date(tournament.startDate || (/* @__PURE__ */ new Date()).toISOString().slice(0, 10));
+  const dayStr = (offsetDays) => {
+    const d = new Date(baseDate);
+    d.setDate(d.getDate() + offsetDays);
+    return d.toISOString().slice(0, 10);
+  };
+  const matches = [];
+  const makeAudit = (note) => [
+    { timestamp: nowIso, adminName, action: "UCL_KNOCKOUT_GENERATION", note }
+  ];
+  if (n >= 24) {
+    const r16DirectOrder = [0, 7, 3, 4, 1, 6, 2, 5];
+    const playoffPairs = [
+      [8, 23, 1],
+      [15, 16, 2],
+      [11, 20, 3],
+      [12, 19, 4],
+      [9, 22, 5],
+      [14, 17, 6],
+      [10, 21, 7],
+      [13, 18, 8]
+    ];
+    for (const [idxA, idxB, poNum] of playoffPairs) {
+      const p1 = standings[idxA];
+      const p2 = standings[idxB];
+      matches.push({
+        id: `match_${tournament.id}_po${poNum}`,
+        tournamentId: tournament.id,
+        stage: "playoffs",
+        stageName: `Playoffs \xB7 Barrage ${poNum}`,
+        round: 1,
+        matchNumber: poNum,
+        nextMatchId: `match_${tournament.id}_r16_${poNum}`,
+        nextMatchSlot: 2,
+        player1Id: p1.userId,
+        player1Gamertag: p1.gamertag,
+        player1Score: null,
+        player2Id: p2.userId,
+        player2Gamertag: p2.gamertag,
+        player2Score: null,
+        status: "scheduled",
+        winnerId: null,
+        scheduledDate: dayStr(56),
+        scheduledTime: `${(15 + poNum % 5).toString().padStart(2, "0")}:00`,
+        validatedByAdmin: false,
+        auditLog: makeAudit(`Barrage UCL #${poNum} (${idxA + 1}e vs ${idxB + 1}e).`)
+      });
+    }
+    for (let i = 0; i < 8; i++) {
+      const r16Num = i + 1;
+      const directSeed = standings[r16DirectOrder[i]];
+      const qfNum = Math.floor(i / 2) + 1;
+      const qfSlot = i % 2 === 0 ? 1 : 2;
+      matches.push({
+        id: `match_${tournament.id}_r16_${r16Num}`,
+        tournamentId: tournament.id,
+        stage: "round_16",
+        stageName: `Huiti\xE8me de Finale ${r16Num}`,
+        round: 2,
+        matchNumber: r16Num,
+        nextMatchId: `match_${tournament.id}_qf${qfNum}`,
+        nextMatchSlot: qfSlot,
+        player1Id: directSeed.userId,
+        player1Gamertag: directSeed.gamertag,
+        player1Score: null,
+        player2Id: null,
+        player2Gamertag: `Vainqueur Barrage ${r16Num}`,
+        player2Score: null,
+        status: "scheduled",
+        winnerId: null,
+        scheduledDate: dayStr(63),
+        scheduledTime: `${(15 + i % 4).toString().padStart(2, "0")}:00`,
+        validatedByAdmin: false,
+        auditLog: makeAudit(`Huiti\xE8me de Finale #${r16Num} (Qualifi\xE9 direct #${r16DirectOrder[i] + 1}).`)
+      });
+    }
+    for (let i = 0; i < 4; i++) {
+      const qfNum = i + 1;
+      const sfNum = i < 2 ? 1 : 2;
+      const sfSlot = i % 2 === 0 ? 1 : 2;
+      matches.push({
+        id: `match_${tournament.id}_qf${qfNum}`,
+        tournamentId: tournament.id,
+        stage: "quarter_final",
+        stageName: `Quart de Finale ${qfNum}`,
+        round: 3,
+        matchNumber: qfNum,
+        nextMatchId: `match_${tournament.id}_sf${sfNum}`,
+        nextMatchSlot: sfSlot,
+        player1Id: null,
+        player1Gamertag: `Vainqueur Huiti\xE8me ${i * 2 + 1}`,
+        player1Score: null,
+        player2Id: null,
+        player2Gamertag: `Vainqueur Huiti\xE8me ${i * 2 + 2}`,
+        player2Score: null,
+        status: "scheduled",
+        winnerId: null,
+        scheduledDate: dayStr(70),
+        scheduledTime: `${(16 + i).toString().padStart(2, "0")}:00`,
+        validatedByAdmin: false,
+        auditLog: []
+      });
+    }
+    for (let i = 0; i < 2; i++) {
+      const sfNum = i + 1;
+      matches.push({
+        id: `match_${tournament.id}_sf${sfNum}`,
+        tournamentId: tournament.id,
+        stage: "semi_final",
+        stageName: `Demi-Finale ${sfNum}`,
+        round: 4,
+        matchNumber: sfNum,
+        nextMatchId: `match_${tournament.id}_final`,
+        nextMatchSlot: sfNum,
+        player1Id: null,
+        player1Gamertag: `Vainqueur Quart ${i * 2 + 1}`,
+        player1Score: null,
+        player2Id: null,
+        player2Gamertag: `Vainqueur Quart ${i * 2 + 2}`,
+        player2Score: null,
+        status: "scheduled",
+        winnerId: null,
+        scheduledDate: dayStr(77),
+        scheduledTime: `${18 + i}:00`,
+        validatedByAdmin: false,
+        auditLog: []
+      });
+    }
+    matches.push({
+      id: `match_${tournament.id}_final`,
+      tournamentId: tournament.id,
+      stage: "final",
+      stageName: "Grande Finale",
+      round: 5,
+      matchNumber: 1,
+      nextMatchId: null,
+      player1Id: null,
+      player1Gamertag: "Vainqueur Demi 1",
+      player1Score: null,
+      player2Id: null,
+      player2Gamertag: "Vainqueur Demi 2",
+      player2Score: null,
+      status: "scheduled",
+      winnerId: null,
+      scheduledDate: dayStr(84),
+      scheduledTime: "20:00",
+      validatedByAdmin: false,
+      auditLog: []
+    });
+  } else if (n >= 12) {
+    const qfDirectOrder = [0, 3, 1, 2];
+    const playoffPairs = [
+      [4, 11, 1],
+      // 5 vs 12 -> QF1
+      [7, 8, 2],
+      // 8 vs 9  -> QF2
+      [5, 10, 3],
+      // 6 vs 11 -> QF3
+      [6, 9, 4]
+      // 7 vs 10 -> QF4
+    ];
+    for (const [idxA, idxB, poNum] of playoffPairs) {
+      const p1 = standings[idxA];
+      const p2 = standings[idxB];
+      matches.push({
+        id: `match_${tournament.id}_po${poNum}`,
+        tournamentId: tournament.id,
+        stage: "playoffs",
+        stageName: `Playoffs \xB7 Barrage ${poNum}`,
+        round: 1,
+        matchNumber: poNum,
+        nextMatchId: `match_${tournament.id}_qf${poNum}`,
+        nextMatchSlot: 2,
+        player1Id: p1.userId,
+        player1Gamertag: p1.gamertag,
+        player1Score: null,
+        player2Id: p2.userId,
+        player2Gamertag: p2.gamertag,
+        player2Score: null,
+        status: "scheduled",
+        winnerId: null,
+        scheduledDate: dayStr(56),
+        scheduledTime: `${15 + poNum}:00`,
+        validatedByAdmin: false,
+        auditLog: makeAudit(`Barrage UCL #${poNum} (${idxA + 1}e vs ${idxB + 1}e).`)
+      });
+    }
+    for (let i = 0; i < 4; i++) {
+      const qfNum = i + 1;
+      const directSeed = standings[qfDirectOrder[i]];
+      const sfNum = i < 2 ? 1 : 2;
+      const sfSlot = i % 2 === 0 ? 1 : 2;
+      matches.push({
+        id: `match_${tournament.id}_qf${qfNum}`,
+        tournamentId: tournament.id,
+        stage: "quarter_final",
+        stageName: `Quart de Finale ${qfNum}`,
+        round: 2,
+        matchNumber: qfNum,
+        nextMatchId: `match_${tournament.id}_sf${sfNum}`,
+        nextMatchSlot: sfSlot,
+        player1Id: directSeed.userId,
+        player1Gamertag: directSeed.gamertag,
+        player1Score: null,
+        player2Id: null,
+        player2Gamertag: `Vainqueur Barrage ${qfNum}`,
+        player2Score: null,
+        status: "scheduled",
+        winnerId: null,
+        scheduledDate: dayStr(63),
+        scheduledTime: `${16 + i}:00`,
+        validatedByAdmin: false,
+        auditLog: makeAudit(`Quart de Finale #${qfNum} (Qualifi\xE9 direct #${qfDirectOrder[i] + 1}).`)
+      });
+    }
+    for (let i = 0; i < 2; i++) {
+      const sfNum = i + 1;
+      matches.push({
+        id: `match_${tournament.id}_sf${sfNum}`,
+        tournamentId: tournament.id,
+        stage: "semi_final",
+        stageName: `Demi-Finale ${sfNum}`,
+        round: 3,
+        matchNumber: sfNum,
+        nextMatchId: `match_${tournament.id}_final`,
+        nextMatchSlot: sfNum,
+        player1Id: null,
+        player1Gamertag: `Vainqueur Quart ${i * 2 + 1}`,
+        player1Score: null,
+        player2Id: null,
+        player2Gamertag: `Vainqueur Quart ${i * 2 + 2}`,
+        player2Score: null,
+        status: "scheduled",
+        winnerId: null,
+        scheduledDate: dayStr(70),
+        scheduledTime: `${18 + i}:00`,
+        validatedByAdmin: false,
+        auditLog: []
+      });
+    }
+    matches.push({
+      id: `match_${tournament.id}_final`,
+      tournamentId: tournament.id,
+      stage: "final",
+      stageName: "Grande Finale",
+      round: 4,
+      matchNumber: 1,
+      nextMatchId: null,
+      player1Id: null,
+      player1Gamertag: "Vainqueur Demi 1",
+      player1Score: null,
+      player2Id: null,
+      player2Gamertag: "Vainqueur Demi 2",
+      player2Score: null,
+      status: "scheduled",
+      winnerId: null,
+      scheduledDate: dayStr(77),
+      scheduledTime: "20:00",
+      validatedByAdmin: false,
+      auditLog: []
+    });
+  } else if (n >= 6) {
+    const playoffPairs = [
+      [3, 4, 1],
+      // 4 vs 5 -> SF1
+      [2, 5, 2]
+      // 3 vs 6 -> SF2
+    ];
+    for (const [idxA, idxB, poNum] of playoffPairs) {
+      const p1 = standings[idxA];
+      const p2 = standings[idxB];
+      matches.push({
+        id: `match_${tournament.id}_po${poNum}`,
+        tournamentId: tournament.id,
+        stage: "playoffs",
+        stageName: `Playoffs \xB7 Barrage ${poNum}`,
+        round: 1,
+        matchNumber: poNum,
+        nextMatchId: `match_${tournament.id}_sf${poNum}`,
+        nextMatchSlot: 2,
+        player1Id: p1.userId,
+        player1Gamertag: p1.gamertag,
+        player1Score: null,
+        player2Id: p2.userId,
+        player2Gamertag: p2.gamertag,
+        player2Score: null,
+        status: "scheduled",
+        winnerId: null,
+        scheduledDate: dayStr(35),
+        scheduledTime: `${15 + poNum}:00`,
+        validatedByAdmin: false,
+        auditLog: makeAudit(`Barrage UCL #${poNum} (${idxA + 1}e vs ${idxB + 1}e).`)
+      });
+    }
+    for (let i = 0; i < 2; i++) {
+      const sfNum = i + 1;
+      const directSeed = standings[i];
+      matches.push({
+        id: `match_${tournament.id}_sf${sfNum}`,
+        tournamentId: tournament.id,
+        stage: "semi_final",
+        stageName: `Demi-Finale ${sfNum}`,
+        round: 2,
+        matchNumber: sfNum,
+        nextMatchId: `match_${tournament.id}_final`,
+        nextMatchSlot: sfNum,
+        player1Id: directSeed.userId,
+        player1Gamertag: directSeed.gamertag,
+        player1Score: null,
+        player2Id: null,
+        player2Gamertag: `Vainqueur Barrage ${sfNum}`,
+        player2Score: null,
+        status: "scheduled",
+        winnerId: null,
+        scheduledDate: dayStr(42),
+        scheduledTime: `${18 + i}:00`,
+        validatedByAdmin: false,
+        auditLog: makeAudit(`Demi-Finale #${sfNum} (Qualifi\xE9 direct #${i + 1}).`)
+      });
+    }
+    matches.push({
+      id: `match_${tournament.id}_final`,
+      tournamentId: tournament.id,
+      stage: "final",
+      stageName: "Grande Finale",
+      round: 3,
+      matchNumber: 1,
+      nextMatchId: null,
+      player1Id: null,
+      player1Gamertag: "Vainqueur Demi 1",
+      player1Score: null,
+      player2Id: null,
+      player2Gamertag: "Vainqueur Demi 2",
+      player2Score: null,
+      status: "scheduled",
+      winnerId: null,
+      scheduledDate: dayStr(49),
+      scheduledTime: "20:00",
+      validatedByAdmin: false,
+      auditLog: []
+    });
+  } else if (n >= 4) {
+    const sfPairs = [
+      [0, 3, 1],
+      [1, 2, 2]
+    ];
+    for (const [idxA, idxB, sfNum] of sfPairs) {
+      matches.push({
+        id: `match_${tournament.id}_sf${sfNum}`,
+        tournamentId: tournament.id,
+        stage: "semi_final",
+        stageName: `Demi-Finale ${sfNum}`,
+        round: 1,
+        matchNumber: sfNum,
+        nextMatchId: `match_${tournament.id}_final`,
+        nextMatchSlot: sfNum,
+        player1Id: standings[idxA].userId,
+        player1Gamertag: standings[idxA].gamertag,
+        player1Score: null,
+        player2Id: standings[idxB].userId,
+        player2Gamertag: standings[idxB].gamertag,
+        player2Score: null,
+        status: "scheduled",
+        winnerId: null,
+        scheduledDate: dayStr(21),
+        scheduledTime: `${17 + sfNum}:00`,
+        validatedByAdmin: false,
+        auditLog: makeAudit(`Demi-Finale #${sfNum} (${idxA + 1}e vs ${idxB + 1}e).`)
+      });
+    }
+    matches.push({
+      id: `match_${tournament.id}_final`,
+      tournamentId: tournament.id,
+      stage: "final",
+      stageName: "Grande Finale",
+      round: 2,
+      matchNumber: 1,
+      nextMatchId: null,
+      player1Id: null,
+      player1Gamertag: "Vainqueur Demi 1",
+      player1Score: null,
+      player2Id: null,
+      player2Gamertag: "Vainqueur Demi 2",
+      player2Score: null,
+      status: "scheduled",
+      winnerId: null,
+      scheduledDate: dayStr(28),
+      scheduledTime: "20:00",
+      validatedByAdmin: false,
+      auditLog: []
+    });
+  } else if (n === 3) {
+    matches.push({
+      id: `match_${tournament.id}_po1`,
+      tournamentId: tournament.id,
+      stage: "playoffs",
+      stageName: "Playoffs \xB7 Barrage",
+      round: 1,
+      matchNumber: 1,
+      nextMatchId: `match_${tournament.id}_final`,
+      nextMatchSlot: 2,
+      player1Id: standings[1].userId,
+      player1Gamertag: standings[1].gamertag,
+      player1Score: null,
+      player2Id: standings[2].userId,
+      player2Gamertag: standings[2].gamertag,
+      player2Score: null,
+      status: "scheduled",
+      winnerId: null,
+      scheduledDate: dayStr(14),
+      scheduledTime: "18:00",
+      validatedByAdmin: false,
+      auditLog: makeAudit("Barrage UCL (2e vs 3e).")
+    });
+    matches.push({
+      id: `match_${tournament.id}_final`,
+      tournamentId: tournament.id,
+      stage: "final",
+      stageName: "Grande Finale",
+      round: 2,
+      matchNumber: 1,
+      nextMatchId: null,
+      player1Id: standings[0].userId,
+      player1Gamertag: standings[0].gamertag,
+      player1Score: null,
+      player2Id: null,
+      player2Gamertag: "Vainqueur Barrage",
+      player2Score: null,
+      status: "scheduled",
+      winnerId: null,
+      scheduledDate: dayStr(21),
+      scheduledTime: "20:00",
+      validatedByAdmin: false,
+      auditLog: makeAudit("Grande Finale (1er qualifi\xE9 direct).")
+    });
+  } else {
+    matches.push({
+      id: `match_${tournament.id}_final`,
+      tournamentId: tournament.id,
+      stage: "final",
+      stageName: "Grande Finale",
+      round: 1,
+      matchNumber: 1,
+      nextMatchId: null,
+      player1Id: standings[0].userId,
+      player1Gamertag: standings[0].gamertag,
+      player1Score: null,
+      player2Id: standings[1].userId,
+      player2Gamertag: standings[1].gamertag,
+      player2Score: null,
+      status: "scheduled",
+      winnerId: null,
+      scheduledDate: dayStr(14),
+      scheduledTime: "20:00",
+      validatedByAdmin: false,
+      auditLog: makeAudit("Grande Finale directe (1er vs 2e).")
+    });
+  }
+  return matches;
+}
+function applyTwoLegFormat(tournament, matches) {
+  if (tournament.knockoutMode !== "two_leg") return matches;
+  const expanded = [];
+  for (const match of matches) {
+    const leg1Id = `${match.id}_aller`;
+    const leg2Id = `${match.id}_retour`;
+    const leg1 = {
+      ...match,
+      id: leg1Id,
+      stageName: `${match.stageName} \xB7 Aller`,
+      leg: 1,
+      aggregateMatchId: leg2Id,
+      nextMatchId: leg2Id
+    };
+    const leg2 = {
+      ...match,
+      id: leg2Id,
+      stageName: `${match.stageName} \xB7 Retour`,
+      player1Id: match.player2Id,
+      player1Gamertag: match.player2Gamertag,
+      player2Id: match.player1Id,
+      player2Gamertag: match.player1Gamertag,
+      leg: 2,
+      aggregateMatchId: leg1Id,
+      nextMatchId: match.nextMatchId ? `${match.nextMatchId}_aller` : null,
+      nextMatchSlot: match.nextMatchSlot,
+      scheduledDate: (() => {
+        const date = /* @__PURE__ */ new Date(`${match.scheduledDate}T00:00:00`);
+        date.setDate(date.getDate() + 7);
+        return date.toISOString().slice(0, 10);
+      })()
+    };
+    expanded.push(leg1, leg2);
+  }
+  return expanded;
+}
+function buildFlexibleKnockoutMatches(tournament, standings, adminName) {
+  if (standings.length < 2) return [];
+  const bracketSize = 2 ** Math.ceil(Math.log2(standings.length));
+  const roundCount = Math.log2(bracketSize);
+  let seeds = [1, 2];
+  for (let size = 4; size <= bracketSize; size *= 2) {
+    seeds = seeds.flatMap((seed) => [seed, size + 1 - seed]);
+  }
+  const slots = seeds.map((seed) => standings[seed - 1] || null);
+  const baseDate = new Date(tournament.startDate || (/* @__PURE__ */ new Date()).toISOString().slice(0, 10));
+  const stageNumbers = /* @__PURE__ */ new Map();
+  const generated = [];
+  const stageForRound = (level) => {
+    if (level === roundCount - 1) return { stage: "final", label: "Grande Finale" };
+    if (roundCount === 5) {
+      const stages = [
+        { stage: "playoffs", label: "Playoffs \xB7 Barrages" },
+        { stage: "round_16", label: "Huiti\xE8mes de finale" },
+        { stage: "quarter_final", label: "Quarts de finale" },
+        { stage: "semi_final", label: "Demi-finales" }
+      ];
+      return stages[level];
+    }
+    if (roundCount === 4) {
+      const firstStage = standings.length >= 16 ? { stage: "round_16", label: "Huiti\xE8mes de finale" } : { stage: "playoffs", label: "Playoffs \xB7 Barrages" };
+      const stages = [
+        firstStage,
+        { stage: "quarter_final", label: "Quarts de finale" },
+        { stage: "semi_final", label: "Demi-finales" }
+      ];
+      return stages[level];
+    }
+    if (roundCount === 3) {
+      const firstStage = standings.length >= 8 ? { stage: "quarter_final", label: "Quarts de finale" } : { stage: "playoffs", label: "Playoffs \xB7 Barrages" };
+      const stages = [firstStage, { stage: "semi_final", label: "Demi-finales" }];
+      return stages[level];
+    }
+    if (roundCount === 2) {
+      return standings.length === 4 ? { stage: "semi_final", label: "Demi-finales" } : { stage: "playoffs", label: "Playoffs \xB7 Barrages" };
+    }
+    return { stage: "final", label: "Grande Finale" };
+  };
+  const buildNode = (start, width) => {
+    if (width === 1) {
+      const player = slots[start];
+      return player ? { kind: "player", player } : null;
+    }
+    const childWidth = width / 2;
+    const left = buildNode(start, childWidth);
+    const right = buildNode(start + childWidth, childWidth);
+    if (!left) return right;
+    if (!right) return left;
+    const level = roundCount - Math.log2(width);
+    const { stage, label } = stageForRound(level);
+    const stageNumber = (stageNumbers.get(stage) || 0) + 1;
+    stageNumbers.set(stage, stageNumber);
+    const id = `match_${tournament.id}_${stage}_${stageNumber}`;
+    const stageName = stage === "final" ? label : `${label} ${stageNumber}`;
+    const matchDate = new Date(baseDate);
+    matchDate.setDate(baseDate.getDate() + level * 7);
+    const match = {
+      id,
+      tournamentId: tournament.id,
+      stage,
+      stageName,
+      round: level + 1,
+      matchNumber: stageNumber,
+      nextMatchId: null,
+      player1Id: left.kind === "player" ? left.player.userId : null,
+      player1Gamertag: left.kind === "player" ? left.player.gamertag : `Vainqueur ${left.stageName}`,
+      player1Score: null,
+      player2Id: right.kind === "player" ? right.player.userId : null,
+      player2Gamertag: right.kind === "player" ? right.player.gamertag : `Vainqueur ${right.stageName}`,
+      player2Score: null,
+      status: "scheduled",
+      winnerId: null,
+      scheduledDate: matchDate.toISOString().slice(0, 10),
+      scheduledTime: tournament.time || "15:00",
+      validatedByAdmin: false,
+      auditLog: [
+        {
+          timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+          adminName,
+          action: "UCL_KNOCKOUT_GENERATION",
+          note: `${stageName} g\xE9n\xE9r\xE9 \xE0 partir du classement de la phase de Ligue.`
+        }
+      ]
+    };
+    generated.push(match);
+    if (left.kind === "match") {
+      const child = generated.find((candidate) => candidate.id === left.id);
+      if (child) {
+        child.nextMatchId = id;
+        child.nextMatchSlot = 1;
+      }
+    }
+    if (right.kind === "match") {
+      const child = generated.find((candidate) => candidate.id === right.id);
+      if (child) {
+        child.nextMatchId = id;
+        child.nextMatchSlot = 2;
+      }
+    }
+    return { kind: "match", id, stageName };
+  };
+  buildNode(0, bracketSize);
+  return generated;
+}
 app.post("/api/admin/tournaments/:id/generate-bracket", requireAdmin, (req, res) => {
   const tournament = db.tournaments.find((t) => t.id === req.params.id);
   if (!tournament) {
@@ -2917,18 +3457,19 @@ app.post("/api/admin/tournaments/:id/generate-bracket", requireAdmin, (req, res)
     return;
   }
   db.matches = db.matches.filter((m) => m.tournamentId !== tournament.id);
-  const isLeague = tournament.format === "aller_retour" || tournament.format === "championship" || tournament.name.toLowerCase().includes("championnat");
+  const isLeague = tournament.format === "ucl" || tournament.format === "aller_retour" || tournament.format === "championship" || tournament.name.toLowerCase().includes("championnat");
   const newMatches = [];
   const dateStr = tournament.startDate;
   if (isLeague) {
-    const players = [...confirmedRegs];
+    const players = [...confirmedRegs].sort(() => 0.5 - Math.random());
     const isOdd = players.length % 2 !== 0;
     const numPlayers = isOdd ? players.length + 1 : players.length;
-    const roundCount = numPlayers - 1;
+    const configuredRounds = parseInt(String(tournament.leagueRounds || req.body?.leagueRounds || 8), 10);
+    const maxRounds = Math.max(1, Math.min(configuredRounds || 8, numPlayers - 1));
     const matchesPerRound = Math.floor(numPlayers / 2);
     let indices = Array.from({ length: numPlayers }, (_, i) => i);
     const baseDate = new Date(tournament.startDate || "2026-04-25");
-    for (let round = 0; round < roundCount; round++) {
+    for (let round = 0; round < maxRounds; round++) {
       const roundNum = round + 1;
       const matchDate = new Date(baseDate);
       matchDate.setDate(baseDate.getDate() + round * 7);
@@ -2941,14 +3482,14 @@ app.post("/api/admin/tournaments/:id/generate-bracket", requireAdmin, (req, res)
         }
         const p1 = players[homeIdx];
         const p2 = players[awayIdx];
-        const [homePlayer, awayPlayer] = round % 2 === 0 ? [p1, p2] : [p2, p1];
+        const [homePlayer, awayPlayer] = (round + m) % 2 === 0 ? [p1, p2] : [p2, p1];
         const matchHour = 15 + m % 5;
         const matchTimeStr = `${matchHour.toString().padStart(2, "0")}:00`;
         newMatches.push({
           id: `match_${tournament.id}_j${roundNum}_m${m + 1}`,
           tournamentId: tournament.id,
           stage: "league",
-          stageName: `Journ\xE9e ${roundNum}`,
+          stageName: `Phase de Ligue \xB7 Journ\xE9e ${roundNum}`,
           round: roundNum,
           matchNumber: m + 1,
           player1Id: homePlayer.userId,
@@ -2966,8 +3507,8 @@ app.post("/api/admin/tournaments/:id/generate-bracket", requireAdmin, (req, res)
             {
               timestamp: (/* @__PURE__ */ new Date()).toISOString(),
               adminName: req.user.gamertag,
-              action: "LEAGUE_DRAW_GENERATION",
-              note: `Calendrier officiel Championnat - Journ\xE9e ${roundNum} match #${m + 1}.`
+              action: "UCL_LEAGUE_PHASE_GENERATION",
+              note: `Tirage UEFA Champions League - Journ\xE9e ${roundNum} match #${m + 1}.`
             }
           ]
         });
@@ -2979,7 +3520,7 @@ app.post("/api/admin/tournaments/:id/generate-bracket", requireAdmin, (req, res)
     saveDatabase(db);
     res.json({
       matches: newMatches,
-      message: `Calendrier officiel du Championnat g\xE9n\xE9r\xE9 (${newMatches.length} matchs sur ${roundCount} journ\xE9es).`
+      message: `Phase de Championnat (Format UEFA Champions League) g\xE9n\xE9r\xE9e : ${newMatches.length} matchs sur ${maxRounds} journ\xE9es contre des adversaires diff\xE9rents.`
     });
     return;
   }
@@ -3156,8 +3697,35 @@ app.post("/api/admin/tournaments/:id/generate-bracket", requireAdmin, (req, res)
     message: `${newMatches.length} confrontations g\xE9n\xE9r\xE9es et tournoi pass\xE9 en statut \xAB En cours \xBB.`
   });
 });
+app.post("/api/admin/tournaments/:id/generate-playoffs", requireAdmin, (req, res) => {
+  const tournament = db.tournaments.find((t) => t.id === req.params.id);
+  if (!tournament) {
+    res.status(404).json({ error: "Tournoi introuvable." });
+    return;
+  }
+  const standings = computeTournamentLeagueStandings(tournament.id);
+  if (standings.length < 2) {
+    res.status(400).json({ error: "Au moins 2 joueurs confirm\xE9s sont requis pour g\xE9n\xE9rer la phase \xE9liminatoire UCL." });
+    return;
+  }
+  const knockoutStages = /* @__PURE__ */ new Set(["playoffs", "round_16", "quarter_final", "semi_final", "final", "third_place"]);
+  db.matches = db.matches.filter((m) => m.tournamentId !== tournament.id || !knockoutStages.has(m.stage));
+  const qualifiers = tournament.qualifiedParticipants ? standings.slice(0, tournament.qualifiedParticipants) : standings;
+  const knockoutMatches = applyTwoLegFormat(
+    tournament,
+    buildFlexibleKnockoutMatches(tournament, qualifiers, req.user?.gamertag || "Admin_FC")
+  );
+  db.matches.push(...knockoutMatches);
+  tournament.status = "ongoing";
+  saveDatabase(db);
+  res.json({
+    matches: knockoutMatches,
+    standings,
+    message: `Phase \xE9liminatoire UEFA Champions League g\xE9n\xE9r\xE9e (${knockoutMatches.length} matchs : Playoffs & Tableau Final) selon le classement actuel.`
+  });
+});
 app.put("/api/admin/matches/:id/score", requireAdmin, async (req, res) => {
-  const { score1, score2, note } = req.body;
+  const { score1, score2, note, penaltyWinnerId } = req.body;
   const matchIndex = db.matches.findIndex((m) => m.id === req.params.id);
   if (matchIndex === -1) {
     res.status(404).json({ error: "Match introuvable." });
@@ -3170,14 +3738,41 @@ app.put("/api/admin/matches/:id/score", requireAdmin, async (req, res) => {
     res.status(400).json({ error: "Scores invalides. Veuillez entrer des nombres entiers positifs." });
     return;
   }
-  const isKnockout = match.stage === "quarter_final" || match.stage === "semi_final" || match.stage === "final" || match.stageName && match.stageName.toLowerCase().includes("finale");
-  if (isKnockout && s1 === s2) {
-    res.status(400).json({ error: "En phase \xE9liminatoire directe, un match ne peut se terminer sur un score nul (veuillez inclure les tirs au but)." });
+  const isKnockout = match.stage === "playoffs" || match.stage === "round_16" || match.stage === "quarter_final" || match.stage === "semi_final" || match.stage === "final" || match.stage === "third_place" || match.stageName && match.stageName.toLowerCase().includes("finale") || match.stageName && match.stageName.toLowerCase().includes("barrage");
+  if (isKnockout && s1 === s2 && match.leg !== 1 && match.leg !== 2) {
+    res.status(400).json({ error: "En phase \xE9liminatoire directe ou Playoffs, un match ne peut se terminer sur un score nul (veuillez inclure les tirs au but)." });
     return;
   }
-  const winnerId = s1 > s2 ? match.player1Id : s2 > s1 ? match.player2Id : null;
-  const winnerGamertag = s1 > s2 ? match.player1Gamertag : s2 > s1 ? match.player2Gamertag : null;
-  const isDraw = s1 === s2;
+  let winnerId = s1 > s2 ? match.player1Id : s2 > s1 ? match.player2Id : null;
+  let winnerGamertag = s1 > s2 ? match.player1Gamertag : s2 > s1 ? match.player2Gamertag : null;
+  let isDraw = s1 === s2;
+  if (match.leg === 2 && match.aggregateMatchId) {
+    const leg1 = db.matches.find((m) => m.id === match.aggregateMatchId);
+    if (!leg1 || leg1.status !== "completed" || leg1.player1Score === null || leg1.player2Score === null) {
+      res.status(400).json({ error: "Le score du match aller doit \xEAtre valid\xE9 avant le match retour." });
+      return;
+    }
+    const aggregate = /* @__PURE__ */ new Map();
+    aggregate.set(leg1.player1Id || "", leg1.player1Score);
+    aggregate.set(leg1.player2Id || "", leg1.player2Score);
+    aggregate.set(match.player1Id || "", (aggregate.get(match.player1Id || "") || 0) + s1);
+    aggregate.set(match.player2Id || "", (aggregate.get(match.player2Id || "") || 0) + s2);
+    const aggregate1 = aggregate.get(match.player1Id || "") || 0;
+    const aggregate2 = aggregate.get(match.player2Id || "") || 0;
+    winnerId = aggregate1 > aggregate2 ? match.player1Id : aggregate2 > aggregate1 ? match.player2Id : null;
+    winnerGamertag = aggregate1 > aggregate2 ? match.player1Gamertag : aggregate2 > aggregate1 ? match.player2Gamertag : null;
+    isDraw = aggregate1 === aggregate2;
+    if (isDraw) {
+      const selectedWinner = String(penaltyWinnerId || "");
+      if (selectedWinner !== match.player1Id && selectedWinner !== match.player2Id) {
+        res.status(400).json({ error: "Le score cumul\xE9 est \xE9gal : s\xE9lectionnez le vainqueur apr\xE8s tirs au but." });
+        return;
+      }
+      winnerId = selectedWinner;
+      winnerGamertag = selectedWinner === match.player1Id ? match.player1Gamertag : match.player2Gamertag;
+      isDraw = false;
+    }
+  }
   match.player1Score = s1;
   match.player2Score = s2;
   match.winnerId = winnerId;
@@ -3190,7 +3785,7 @@ app.put("/api/admin/matches/:id/score", requireAdmin, async (req, res) => {
     note: note || (isDraw ? `Score valid\xE9 : ${match.player1Gamertag} (${s1}) - (${s2}) ${match.player2Gamertag} (Match nul).` : `Score valid\xE9 : ${match.player1Gamertag} (${s1}) - (${s2}) ${match.player2Gamertag}. Vainqueur : ${winnerGamertag}.`)
   };
   match.auditLog.push(auditEntry);
-  if (match.nextMatchId && winnerId && winnerGamertag) {
+  if (match.leg !== 1 && match.nextMatchId && winnerId && winnerGamertag) {
     const nextMatch = db.matches.find((m) => m.id === match.nextMatchId);
     if (nextMatch) {
       if (match.nextMatchSlot === 1) {
@@ -3199,6 +3794,35 @@ app.put("/api/admin/matches/:id/score", requireAdmin, async (req, res) => {
       } else if (match.nextMatchSlot === 2) {
         nextMatch.player2Id = winnerId;
         nextMatch.player2Gamertag = winnerGamertag;
+      }
+    }
+  }
+  let generatedKnockout = false;
+  let knockoutMatchesCount = 0;
+  const tournament = db.tournaments.find((t) => t.id === match.tournamentId);
+  if (tournament && (match.stage === "league" || match.stage === "group") && (tournament.format === "ucl" || tournament.format === "aller_retour" || tournament.format === "championship")) {
+    const tournMatches = db.matches.filter((m) => m.tournamentId === tournament.id);
+    const leagueMatches = tournMatches.filter((m) => m.stage === "league" || m.stage === "group");
+    const allLeagueCompleted = leagueMatches.length > 0 && leagueMatches.every((m) => m.status === "completed");
+    const hasKnockoutsAlready = tournMatches.some(
+      (m) => ["playoffs", "round_16", "quarter_final", "semi_final", "final"].includes(m.stage)
+    );
+    if (allLeagueCompleted && !hasKnockoutsAlready) {
+      const standings = computeTournamentLeagueStandings(tournament.id);
+      if (standings.length >= 2) {
+        const knockoutMatches = applyTwoLegFormat(
+          tournament,
+          buildFlexibleKnockoutMatches(
+            tournament,
+            tournament.qualifiedParticipants ? standings.slice(0, tournament.qualifiedParticipants) : standings,
+            req.user?.gamertag || "Admin_Staff"
+          )
+        );
+        if (knockoutMatches.length > 0) {
+          db.matches.push(...knockoutMatches);
+          generatedKnockout = true;
+          knockoutMatchesCount = knockoutMatches.length;
+        }
       }
     }
   }
@@ -3215,9 +3839,12 @@ app.put("/api/admin/matches/:id/score", requireAdmin, async (req, res) => {
   } catch (e) {
     console.warn("[SUPABASE] Exception client:", e?.message || e);
   }
+  const baseMsg = isDraw ? `Score officiellement valid\xE9 ! Match nul : ${match.player1Gamertag} (${s1}) - (${s2}) ${match.player2Gamertag}.` : `Score officiellement valid\xE9 ! Vainqueur qualifi\xE9 : ${winnerGamertag}.`;
   res.json({
     match,
-    message: isDraw ? `Score officiellement valid\xE9 ! Match nul : ${match.player1Gamertag} (${s1}) - (${s2}) ${match.player2Gamertag}.` : `Score officiellement valid\xE9 ! Vainqueur qualifi\xE9 : ${winnerGamertag}.`
+    generatedKnockout,
+    knockoutMatchesCount,
+    message: generatedKnockout ? `${baseMsg} Phase de Ligue termin\xE9e : Playoffs et Tableau Final UCL g\xE9n\xE9r\xE9s automatiquement (${knockoutMatchesCount} matchs).` : baseMsg
   });
 });
 app.get("/api/admin/stats", requireAdmin, (_req, res) => {

@@ -37,6 +37,9 @@ export interface Tournament {
   registrationDeadline: string;
   maxParticipants: number;
   entryFeeMAD: number;
+  leagueRounds?: number;
+  knockoutMode?: 'single' | 'two_leg';
+  qualifiedParticipants?: number;
   prizePool: string;
   status: TournamentStatus;
   rules: string;
@@ -107,6 +110,8 @@ export interface Match {
   scheduledTime: string;
   validatedByAdmin: boolean;
   auditLog: MatchAuditEntry[];
+  leg?: 1 | 2;
+  aggregateMatchId?: string;
 }
 
 export interface PlayerLeaderboard {
